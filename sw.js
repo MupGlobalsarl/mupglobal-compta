@@ -1,4 +1,4 @@
-const C='mgcompta-v4-32';
+const C='mgcompta-v4-33';
 const F=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 // Installation : copie de l'application revalidée (réponse 304 si déjà téléchargée : pas de double téléchargement)
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'no-cache'})))));self.skipWaiting()});

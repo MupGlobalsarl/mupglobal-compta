@@ -2915,7 +2915,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202611291201',APP_NEWS=[["Installation et premier affichage plus rapides (pas de double téléchargement, police non bloquante)", "", {}, ""]];
+const APP_BUILD='202611291250',APP_NEWS=[["La synchronisation ne bloque plus l'écran : onglets et boutons restent utilisables", "reglages", {}, ""], ["Délai maximal de 45 s si le serveur ne répond pas, puis nouvel essai automatique", "", {}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -4468,7 +4468,8 @@ const SRV=()=>!DEMO&&D?.settings?.syncUrl&&D.settings.syncKey&&RX.srv.test(D.set
 const SYNC={err:'',busy:false};let pushT=null;
 function schedulePush(){if(!SRV())return;clearTimeout(pushT);pushT=setTimeout(()=>push().catch(e=>{SYNC.err=e.message}),15000)}
 async function srvFetch(path,opt={}){const s=SRV();if(!s)throw new Error('Serveur non configuré');if(!LOC.tok)LOC.tok=b64e(rnd(24));
-  const r=await fetch(s.url+'/rest/v1/'+path,{...opt,headers:{apikey:s.key,Authorization:'Bearer '+s.key,'Content-Type':'application/json','x-mgc-token':LOC.tok,'x-mgc-read':await readTok(),...(opt.headers||{})}});
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),opt.method&&opt.method!=='GET'?90000:45000);let r;
+  try{r=await fetch(s.url+'/rest/v1/'+path,{...opt,signal:ac.signal,headers:{apikey:s.key,Authorization:'Bearer '+s.key,'Content-Type':'application/json','x-mgc-token':LOC.tok,'x-mgc-read':await readTok(),...(opt.headers||{})}})}catch(e){throw new Error(e.name==='AbortError'?'Serveur trop lent : nouvel essai plus tard':'Réseau indisponible')}finally{clearTimeout(to)}
   if(!r.ok){let t='';try{t=(await r.json()).message||''}catch(e){}throw new Error('Serveur '+r.status+(t?' : '+t:''))}return r}
 async function push(){
   if(!SRV()||!D||!navigator.onLine||SYNC.busy)return;SYNC.busy=true;
@@ -4478,10 +4479,13 @@ async function push(){
   finally{SYNC.busy=false}
 }
 async function pull(manual){
-  if(!SRV()||!D||!navigator.onLine||SYNC.busy)return;const own=!busy;if(!own&&!manual)return;SYNC.busy=true;if(own)busy=true;let acc=0,rej=0,n=0;
+  if(!SRV()||!D||!navigator.onLine||SYNC.busy)return;SYNC.busy=true;let own=false,acc=0,rej=0,n=0;
   try{const since=LOC.lastPull||'1970-01-01T00:00:00Z';
     const r=await srvFetch(`mgc_sync?company=eq.${encodeURIComponent(D.settings.cr)}&device=neq.${encodeURIComponent(HDR.dev)}&updated_at=gt.${encodeURIComponent(since)}&select=device,payload,updated_at&order=updated_at.asc`);
-    for(const row of await r.json()){n++;try{const {p}=await unpackFile(row.payload,LOC.pass);const rep=await merge(p.D||{},false);acc+=rep.acc;rej+=rep.rej.length}catch(e){rej++}LOC.lastPull=row.updated_at}
+    const rows=await r.json();if(!rows.length){LOC.lastSync=NOW();SYNC.err='';return}
+    if(busy){if(!manual)return;for(let i=0;i<50&&busy;i++)await new Promise(z=>setTimeout(z,200));if(busy)return}
+    own=true;busy=true;
+    for(const row of rows){n++;try{const {p}=await unpackFile(row.payload,LOC.pass);const rep=await merge(p.D||{},false);acc+=rep.acc;rej+=rep.rej.length}catch(e){rej++}LOC.lastPull=row.updated_at}
     LOC.lastSync=NOW();SYNC.err='';
     if(acc||rej)await audit('synchronisation serveur','*','*',`${n} appareil(s) : ${acc} reçus, ${rej} refusés`);
     scheduleSave();
@@ -4668,8 +4672,13 @@ document.addEventListener('click',ev=>{
     actEdit:async()=>{const o=id?JSON.parse(JSON.stringify(byId('acts',id))):{id:'act'+uid(),nom:''};const n=(window.prompt('Nom de l\'activité',o.nom)||'').trim();if(!n)return;o.nom=n.slice(0,80);await commit('acts',o,'activité',n);render()},
     newAcc:async()=>{const c=(window.prompt('Numéro du sous-compte (ex. 5713 pour une 2e caisse)')||'').trim();if(!c)return;if(!/^[1-8]\d{1,7}$/.test(c))throw new Error('Numéro invalide');if(D.accounts.some(a=>a.code===c&&!a.del))throw new Error('Ce compte existe déjà');const l=(window.prompt('Intitulé du compte')||'').trim();if(!l)return;await commit('accounts',{id:c,code:c,lib:l.slice(0,120)},'nouveau compte',c+' '+l);toast('Compte '+c+' ajouté')}
   };
-  if(A[a])run(A[a]);
+  if(!A[a])return;
+  if(a==='syncNow'){if(SYNC.busy){toast('Synchronisation déjà en cours');return}render();Promise.resolve().then(A[a]).catch(x=>{toast(x.message||'Erreur');render()});return}
+  if(busy&&(SAFE_ACT.has(a)||/^(open|show|view|go|sub|tab|zoom|pv|matin|gs)/.test(a))){try{const r=A[a]();if(r&&r.catch)r.catch(x=>{toast(x.message||'Erreur');console.warn(x)})}catch(x){toast(x.message||'Erreur')}return}
+  if(busy){toast(SYNC.busy?'Synchronisation en cours : réessayez dans un instant':'Opération en cours : patientez');return}
+  run(A[a]);
 });
+const SAFE_ACT=new Set(['sub','close','lockNow','more','xlsx','installApp','openAide','matinBanX','notifAsk','photoView','pdoc']);
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&D)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D)closeSheet();if(D&&(e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();gsOpen()}});
 function gsOpen(){if(!D)return;closeSheet();if(view!=='plus')go('plus');setTimeout(()=>{const i=$('#gsq');if(i){i.focus();i.select()}},60)}
