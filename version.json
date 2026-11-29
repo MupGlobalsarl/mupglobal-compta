@@ -1,1 +1,1 @@
-{"build": "202611290914", "ver": "4", "notes": ["L'écran de démarrage s'ouvre sur « Rejoindre l'entreprise » ; les collaborateurs invités ne voient plus « Créer l'entreprise »"]}
+{"build": "202611291009", "ver": "4", "notes": ["Accueil : mêmes chiffres partout (projets actifs, tâches ouvertes, en retard)", "Projets réalisés à 100 % : « Réalisé — à clôturer » au lieu de « En retard »", "Montants sans « ,00 » inutiles, statuts avec icône, icônes uniformes", "Le programme du jour s'affiche en bandeau, sans bloquer l'écran"]}
