@@ -6,6 +6,11 @@
 <title>MupGlobal ERP — Installation et manuel</title>
 <meta name="theme-color" content="#0b2240">
 <link rel="icon" href="../icon-192.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MG ERP">
 <style>
 :root{--n:#0b2240;--y:#ffd84a;--mut:#4a5d75;--bd:#d6e0ec;--bg:#f4f7fb}
 *{box-sizing:border-box}
@@ -26,6 +31,8 @@ ol{padding-left:22px;margin:6px 0}li{margin:6px 0}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 a.bt{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px;background:var(--n);color:#fff}
 a.bt.y{background:var(--y);color:var(--n)}
+button.bt{font:700 16px inherit;font-family:inherit;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:13px 18px;border-radius:10px;background:var(--y);color:var(--n)}
+.inst{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#eef4ff;border:1px solid #9db8e8;border-radius:12px;padding:12px 14px;margin:4px 0 12px}.inst p{margin:0;flex:1;min-width:220px;font-size:14.5px}.ok{background:#e8f7ee;border-color:#8fd1a8}
 .warn{background:#fff4e5;border-left:5px solid #dd6b20;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
 .small{font-size:13.5px;color:var(--mut)}
 </style>
@@ -38,21 +45,22 @@ a.bt.y{background:var(--y);color:var(--n)}
 
 <div class="card">
 <h2>1. Installer l'application</h2>
+<div class="inst" id="inst"><p id="instt"><b>Installez la vraie application</b>, pas un raccourci : elle aura sa propre icône, s'ouvrira dans sa fenêtre et se désinstallera comme une application.</p><button class="bt" id="instb" type="button" hidden>Installer l'application</button></div>
 <div class="tabs" role="tablist"><button class="on" data-p="android">Android</button><button data-p="iphone">iPhone</button><button data-p="pc">Ordinateur</button></div>
 <div class="pane on" id="android"><ol>
-<li>Ouvrez le lien de l'application dans <b>Google Chrome</b> (bouton ci-dessous).</li>
-<li>Touchez les <b>trois points</b> en haut à droite, puis <b>Installer l'application</b> (ou <b>Ajouter à l'écran d'accueil</b>).</li>
-<li>Confirmez avec <b>Installer</b> : l'icône <b>MG ERP</b> apparaît parmi vos applications.</li>
+<li>Ouvrez cette page dans <b>Google Chrome</b> (pas dans WhatsApp : menu ⋮ › Ouvrir dans Chrome).</li>
+<li>Touchez le bouton jaune <b>Installer l'application</b> ci-dessus. S'il n'apparaît pas : <b>trois points</b> en haut à droite › <b>Installer l'application</b>. Si vous voyez seulement <b>Ajouter à l'écran d'accueil</b>, touchez-le puis choisissez <b>Installer</b> — <b>jamais « Créer un raccourci »</b>.</li>
+<li>Confirmez avec <b>Installer</b> : l'icône <b>MG ERP</b> apparaît parmi vos applications (dans le tiroir d'applications, sans petit logo Chrome).</li>
 <li>Téléchargez le fichier d'invitation reçu : il va dans <b>Téléchargements</b>.</li></ol></div>
 <div class="pane" id="iphone"><ol>
 <li>Ouvrez le lien de l'application dans <b>Safari</b> (pas dans WhatsApp ni dans un autre navigateur).</li>
 <li>Touchez <b>Partager</b> (le carré avec une flèche vers le haut), faites défiler, puis <b>Sur l'écran d'accueil</b>.</li>
-<li>Touchez <b>Ajouter</b> : l'icône <b>MG ERP</b> apparaît sur l'écran d'accueil.</li>
+<li>Touchez <b>Ajouter</b> : l'icône <b>MG ERP</b> apparaît sur l'écran d'accueil. Sur iPhone, c'est la façon officielle d'installer une application web : elle s'ouvre en plein écran, sans barre d'adresse, et se supprime comme une application.</li>
 <li>Dans WhatsApp, ouvrez le fichier d'invitation, puis <b>Partager › Enregistrer dans Fichiers</b>.</li></ol></div>
 <div class="pane" id="pc"><ol>
-<li>Ouvrez le lien de l'application dans <b>Chrome</b> ou <b>Edge</b>, sous Windows ou Mac.</li>
-<li>Cliquez sur l'<b>icône d'installation</b> à droite de la barre d'adresse (un écran avec une flèche), ou passez par le menu.</li>
-<li>Cliquez sur <b>Installer</b> : l'application s'ouvre dans sa propre fenêtre, avec une icône sur le bureau.</li>
+<li>Ouvrez cette page dans <b>Chrome</b> ou <b>Edge</b>, sous Windows ou Mac.</li>
+<li>Cliquez sur le bouton jaune <b>Installer l'application</b> ci-dessus, ou sur l'<b>icône d'installation</b> à droite de la barre d'adresse (un écran avec une flèche). Par le menu : Chrome › <b>Caster, enregistrer et partager › Installer la page en tant qu'application</b> ; Edge › <b>Applications › Installer ce site en tant qu'application</b>. <b>Jamais « Créer un raccourci »</b>.</li>
+<li>Cliquez sur <b>Installer</b> : l'application s'ouvre dans sa propre fenêtre, avec une icône sur le bureau et dans le menu Démarrer ; elle se désinstalle comme un logiciel.</li>
 <li>Enregistrez le fichier d'invitation reçu par e-mail ou WhatsApp.</li></ol></div>
 <div class="btns"><a class="bt y" href="../?rejoindre=1">Ouvrir l'application</a></div>
 </div>
@@ -70,7 +78,7 @@ a.bt.y{background:var(--y);color:var(--n)}
 
 <div class="card">
 <h2>3. Le manuel de l'utilisateur</h2>
-<p>Chaque concept et chaque démarche de A à Z, avec la comptabilité SYSCOHADA expliquée (PDF, 78 pages, 5 Mo).</p>
+<p>Chaque concept et chaque démarche de A à Z, avec la comptabilité SYSCOHADA expliquée (PDF, 79 pages, 5 Mo).</p>
 <div class="btns"><a class="bt" href="Manuel_MupGlobal_ERP.pdf" target="_blank" rel="noopener">Lire le manuel</a><a class="bt y" href="Manuel_MupGlobal_ERP.pdf" download>Télécharger le PDF</a></div>
 <p class="small">Dans l'application, le manuel et cette vidéo se retrouvent à tout moment dans <b>Plus › Aide</b>.</p>
 </div>
@@ -81,6 +89,16 @@ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platfor
 function show(p){for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.p===p);for(const x of document.querySelectorAll('.pane'))x.classList.toggle('on',x.id===p)}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.p)});
 show(ios?'iphone':and?'android':'pc');
+try{localStorage.setItem('mgc_join_only','1')}catch(e){}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});
+let bip=null;const ib=document.getElementById('instb'),it=document.getElementById('instt');
+const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
+function done(){document.getElementById('inst').classList.add('ok');it.innerHTML="<b>L'application est installée.</b> Ouvrez-la depuis son icône <b>MG ERP</b>. Si un ancien raccourci existe, supprimez-le : vos données ne sont pas perdues.";ib.hidden=true}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;ib.hidden=false});
+window.addEventListener('appinstalled',done);
+ib.addEventListener('click',async()=>{if(!bip)return;bip.prompt();try{const r=await bip.userChoice;if(r.outcome==='accepted'){bip=null;done()}}catch(e){}});
+if(standalone())done();
+else if(ios)it.innerHTML+=" Sur iPhone : suivez les étapes ci-dessous dans <b>Safari</b>.";
 </script>
 </body>
 </html>

@@ -334,6 +334,7 @@ tr.tfr th{padding:2px 4px 6px;font-weight:400}tr.tfr input{width:100%;min-width:
  .sidemods summary{list-style:none;cursor:pointer;color:#8fa6c0;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:8px 14px 4px;display:flex;justify-content:space-between}
  .sidemods summary::-webkit-details-marker{display:none}.sidemods summary::after{content:'›';transition:transform .15s}.sidemods details[open] summary::after{transform:rotate(90deg)}
  .sidemods button{width:100%;min-height:36px;padding:7px 14px;font-size:13.5px}.sidemods .lic{width:17px;height:17px;flex:none}.sidemods span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.instb{display:flex;align-items:center;gap:12px;background:light-dark(#eef4ff,#14213a);border:1px solid var(--bl);border-radius:12px;padding:10px 12px 10px 14px;margin:0 0 12px}.instb>.lic{color:var(--bl);flex:none;width:22px;height:22px}.instb span{flex:1;display:flex;flex-direction:column;font-size:14px}.instb small{color:var(--sl);font-size:12.5px;line-height:1.35}.instb button{min-height:40px;flex:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -807,7 +808,7 @@ let view=UI.view||'accueil';const sub={};
 function go(v){view=v;UI.view=v;saveUI();render();window.scrollTo(0,0)}
 function render(){
   if(SEEDING)return;document.body.classList.toggle('demo',DEMO);
-  if(!D){document.body.classList.add('locked');$('#app').innerHTML=HDR?lockScreen():setupScreen();return}
+  if(!D){document.body.classList.add('locked');$('#app').innerHTML=installBar()+(HDR?lockScreen():setupScreen());return}
   document.body.classList.remove('locked');
   if(VK)vaultSync();setTimeout(fillThumbs,50);if(!MATIN&&!DEMO_SEED_BUSY()){MATIN=true;setTimeout(()=>{if(D&&!$('#ov.on'))matinShow(false)},2600)}if(SRV())setTimeout(()=>photoUpload().catch(()=>{}),3000);
   const NV={stocks:'plus',paie:'plus',etats:'plus',reglages:'plus',projet:'projets',commande:'activites',direction:'plus',achats:'plus',materiel:'plus',organisation:'plus',terrain:'plus',hse:'plus',sav:'plus',archives:'plus',devp:'plus',ao:'plus',risques:'plus',assur:'plus',comm:'plus',bplan:'plus',contrats:'plus',gouvernance:'plus',juridique:'plus',lot:'activites'}[view]||view;
@@ -822,6 +823,22 @@ function sideMods(){const nav=$('#nav');if(!nav||typeof MODS==='undefined')retur
     sm.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'){UI.sg=UI.sg||{};UI.sg[d.dataset.g]=d.open}},true)}
   UI.sg=UI.sg||{};sm.innerHTML=MODS.map(([g,l])=>{const x=l.filter(m=>modOK(m[0]));if(!x.length)return '';const cur=x.some(m=>m[0]===view),op=UI.sg[g]??cur;
     return `<details data-g="${esc(g)}" ${op?'open':''}><summary>${esc(g)}</summary>${x.map(m=>`<button data-go="${m[0]}" class="${m[0]===view?'on':''}">${ico(m[0])}<span>${esc(String(m[2]).replace(' 🔒',''))}</span></button>`).join('')}</details>`}).join('')}
+/* ---------- Installation réelle de l'application (pas un raccourci) ---------- */
+let BIP=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});
+window.addEventListener('appinstalled',()=>{BIP=null;document.querySelectorAll('.instb').forEach(x=>x.remove());try{toast('Application installée : ouvrez-la désormais depuis son icône MG ERP')}catch(x){}});
+let INSTALLED=false;window.addEventListener('appinstalled',()=>{INSTALLED=true});
+const isStandalone=()=>{try{return navigator.standalone===true||['standalone','window-controls-overlay','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)}catch(e){return false}};
+function installBar(){if(INSTALLED||isStandalone()||!/^https?:/.test(location.protocol))return '';
+  return `<div class="instb">${ico('download')}<span><b>Installez l'application sur cet appareil</b><small>Vous l'utilisez dans le navigateur ou par un raccourci. Installée, elle a sa propre icône, s'ouvre dans sa fenêtre et se désinstalle comme une application.</small></span><button class="pr" data-act="installApp">Installer</button></div>`}
+async function installApp(){if(BIP){const e=BIP;BIP=null;e.prompt();try{const r=await e.userChoice;if(r&&r.outcome!=='accepted')BIP=e;else document.querySelectorAll('.instb').forEach(x=>x.remove())}catch(x){}return}
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inapp=/FBAN|FBAV|Instagram|WhatsApp|; wv\)|Line\//.test(ua),edge=/Edg\//.test(ua);
+  openSheet(`<h2>Installer l'application</h2>${inapp?`<p class="neg"><b>Vous êtes dans le navigateur de WhatsApp (ou d'une autre application).</b> Ouvrez ce lien dans ${ios?'Safari':'Google Chrome'} : menu ⋮ ou ⋯ › « Ouvrir dans ${ios?'Safari':'Chrome'} ».</p>`:''}
+  ${ios?`<ol><li>Dans <b>Safari</b>, touchez <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Faites défiler, puis touchez <b>Sur l'écran d'accueil</b>.</li><li>Touchez <b>Ajouter</b>. Sur iPhone, c'est la seule façon d'installer une application web : elle s'ouvre ensuite en plein écran, sans barre d'adresse, et se supprime comme une application.</li></ol>`
+  :and?`<ol><li>Dans <b>Google Chrome</b>, touchez les <b>trois points</b> en haut à droite.</li><li>Touchez <b>Installer l'application</b>. Si vous voyez seulement <b>Ajouter à l'écran d'accueil</b>, touchez-le puis choisissez <b>Installer</b> — <b>jamais « Créer un raccourci »</b>.</li><li>L'icône <b>MG ERP</b> apparaît parmi vos applications ; elle se désinstalle comme une application.</li></ol>`
+  :`<ol><li>Dans <b>${edge?'Microsoft Edge':'Google Chrome'}</b>, cliquez sur l'<b>icône d'installation</b> à droite de la barre d'adresse (un écran avec une flèche).</li><li>Sinon : menu ⋮ › ${edge?'<b>Applications › Installer ce site en tant qu\'application</b>':'<b>Caster, enregistrer et partager › Installer la page en tant qu\'application</b>'} — <b>jamais « Créer un raccourci »</b>.</li><li>L'application s'ouvre dans sa propre fenêtre ; elle apparaît dans le menu Démarrer (ou le Launchpad) et se désinstalle comme un logiciel.</li></ol>`}
+  <p class="small muted">Si un ancien raccourci MG ERP existe, supprimez-le après l'installation : vos données ne sont pas perdues, elles sont partagées avec l'application installée.</p>
+  <div class="btns"><button class="pr" data-act="close">Compris</button></div>`)}
 function crumb(){if(typeof MODS==='undefined')return '';for(const [g,l] of MODS)for(const m of l)if(m[0]===view)return `<div class="crumb" role="navigation" aria-label="Fil d'Ariane"><a href="#" data-go="plus">Plus</a><span>›</span><span>${esc(g)}</span><span>›</span><b>${esc(String(m[2]).replace(' 🔒',''))}</b></div>`;return ''}
 function openSheet(h){$('#sheet').innerHTML=h;$('#ov').classList.add('on');setTimeout(()=>{const f=$('#sheet input:not([type=hidden]),#sheet select');f&&f.focus()},50)}
 function closeSheet(){$('#ov').classList.remove('on');$('#sheet').innerHTML=''}
@@ -2896,7 +2913,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202611291046',APP_NEWS=[["Sur ordinateur : tous les modules dans la barre de gauche, par groupes", "accueil", {}, ".sidemods"], ["Tableaux : filtres par colonne (« Filtrer… » sous chaque titre)", "factures", {}, "tr.tfr"], ["Manuel et vidéo d'installation mis à jour (Plus › Aide)", "plus", {}, ".aidebar"]];
+const APP_BUILD='202611291106',APP_NEWS=[["Installation réelle : bandeau « Installer » tant que l'application s'ouvre dans le navigateur ou par un raccourci", "accueil", {}, ".instb"], ["Page d'aide : bouton « Installer l'application » (jamais « Créer un raccourci »)", "plus", {}, ".aidebar"], ["Manuel et vidéo : consignes d'installation corrigées", "plus", {}, ".aidebar"]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -3725,7 +3742,7 @@ function welcome2(){const u=meU()||{},t=today(),h=new Date().getHours(),greet=(h
   const act=projsActifs(),tk=tasksOuvertes(),late=tk.filter(x=>taskLate(x,t));let al=0;try{al=programme().length}catch(e){}
   const ch=(ic,v,l,go,w)=>`<button class="chip ${w?'warn':''}" ${go?`data-go="${go}"`:'data-act="matinOpen"'}>${ico(ic)}<b>${v}</b> ${l}</button>`;
   const ban=UI.matinBan?`<div class="mban">${ico('sun')}<span><b>Programme du jour</b> · ${UI.matinBan} élément(s) prévu(s)</span><button class="pr" data-act="matinOpen">Voir</button><button class="ghost x" data-act="matinBanX" aria-label="Fermer">×</button></div>`:'';
-  return ban+`<section class="welc2"><div class="wtop"><div><div class="wt">${greet}</div><div class="wd">${date} · ${esc(D.settings.nom)}</div></div><div class="wlogo img">${logoTag('')}</div></div>${syncChip()}</section>${k4}
+  return installBar()+ban+`<section class="welc2"><div class="wtop"><div><div class="wt">${greet}</div><div class="wd">${date} · ${esc(D.settings.nom)}</div></div><div class="wlogo img">${logoTag('')}</div></div>${syncChip()}</section>${k4}
   <div class="chips">${ch('folder',act.length,'projets actifs','projets')}${ch('tasks',tk.length,'tâches ouvertes','projets')}${ch('alert',late.length,'tâches en retard','projets',late.length)}${ch('users',live(D.emps).filter(e=>e.actif!==false).length,'employés','organisation')}${ch('sun',al,'à faire aujourd\'hui','')}</div>`}
 /* ---------- Mode terrain (ouvrier, chef de chantier) ---------- */
 function terrainHome(){const t=today(),my=live(D.tasks).filter(x=>x.resp===ME&&(+x.av||0)<100&&pOK(x.projet)).sort((a,b)=>a.fin.localeCompare(b.fin)),nx=my[0];
@@ -4596,7 +4613,7 @@ document.addEventListener('click',ev=>{
     aoWin:async()=>{const a=byId('ao',id);closeSheet();sub.chm='elec';chantierForm();setTimeout(()=>{const f=$('#fchant');if(!f)return;f.nom.value=a.titre.slice(0,100);if(a.mo)f.client.value=a.mo;f.montant.value=a.offre||'';f.statut.value='Accepté';f.insertAdjacentHTML('afterbegin','<p class="small muted">Créé depuis l\'appel d\'offres gagné.</p>')},100);const x=JSON.parse(JSON.stringify(a));x.chantier=1;await commit('ao',x,'chantier créé',a.titre)},
     annForm:()=>annForm(),annRead:async()=>{if(byId('lus','lu_'+id+'_'+ME))return;await commit('lus',{id:'lu_'+id+'_'+ME,a:id,u:ME,date:today()},'lecture annonce','',{noAudit:true});render();toast('Lecture confirmée')},
     annDel:async()=>{if(!ask('Retirer cette annonce ?'))return;const a=JSON.parse(JSON.stringify(byId('ann',id)));a.del=true;await commit('ann',a,'retrait annonce',a.titre);render()},
-    jrForm:()=>jrForm(b.dataset.v?JSON.parse(b.dataset.v):null),photoView:()=>photoView(id),matinOpen:()=>matinShow(true),gsOpen:()=>gsOpen(),xlsx:()=>tblExport(b),more:()=>tblMore(b),matinBanX:()=>{UI.matinBan=0;render()},
+    jrForm:()=>jrForm(b.dataset.v?JSON.parse(b.dataset.v):null),photoView:()=>photoView(id),matinOpen:()=>matinShow(true),installApp:()=>installApp(),gsOpen:()=>gsOpen(),xlsx:()=>tblExport(b),more:()=>tblMore(b),matinBanX:()=>{UI.matinBan=0;render()},
     matinGo:()=>{const x=(window.__matin||[])[+b.dataset.v];if(!x)return;closeSheet();Object.assign(sub,x.x||{});if(x.v==='projet'||x.v==='commande')go(x.v);else go(x.v)},
     notifAsk:async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'Notifications activées':'Notifications refusées par l\'appareil')}catch(e){toast('Notifications non disponibles')}},
     pdoc:()=>pdoc(k,id).catch(e=>toast(e.message)),
