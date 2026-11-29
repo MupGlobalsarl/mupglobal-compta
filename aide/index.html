@@ -45,7 +45,8 @@ button.bt{font:700 16px inherit;font-family:inherit;border:0;cursor:pointer;disp
 
 <div class="card">
 <h2>1. Installer l'application</h2>
-<div class="inst" id="inst"><p id="instt"><b>Installez la vraie application</b>, pas un raccourci : elle aura sa propre icône, s'ouvrira dans sa fenêtre et se désinstallera comme une application.</p><button class="bt" id="instb" type="button" hidden>Installer l'application</button></div>
+<div class="inst" id="inst"><p id="instt"><b>Installez la vraie application</b>, pas un raccourci : elle aura sa propre icône, s'ouvrira dans sa fenêtre et se désinstallera comme une application.</p><button class="bt" id="instb" type="button">Installer l'application</button></div>
+<div class="warn" id="instx" hidden></div>
 <div class="tabs" role="tablist"><button class="on" data-p="android">Android</button><button data-p="iphone">iPhone</button><button data-p="pc">Ordinateur</button></div>
 <div class="pane on" id="android"><ol>
 <li>Ouvrez cette page dans <b>Google Chrome</b> (pas dans WhatsApp : menu ⋮ › Ouvrir dans Chrome).</li>
@@ -94,9 +95,18 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 let bip=null;const ib=document.getElementById('instb'),it=document.getElementById('instt');
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
 function done(){document.getElementById('inst').classList.add('ok');it.innerHTML="<b>L'application est installée.</b> Ouvrez-la depuis son icône <b>MG ERP</b>. Si un ancien raccourci existe, supprimez-le : vos données ne sont pas perdues.";ib.hidden=true}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;ib.hidden=false});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
 window.addEventListener('appinstalled',done);
-ib.addEventListener('click',async()=>{if(!bip)return;bip.prompt();try{const r=await bip.userChoice;if(r.outcome==='accepted'){bip=null;done()}}catch(e){}});
+const edge=/Edg\//.test(ua),inapp=/FBAN|FBAV|Instagram|WhatsApp|; wv\)|Line\//.test(ua);
+ib.addEventListener('click',async()=>{const x=document.getElementById('instx');x.hidden=true;
+  if(bip){const e=bip;bip=null;try{await e.prompt();const r=await e.userChoice;if(r.outcome==='accepted'){done();return}x.innerHTML='Installation annulée. Cliquez de nouveau sur <b>Installer l\'application</b> quand vous êtes prêt (rechargez la page si rien ne s\'affiche).';x.hidden=false;return}catch(err){}}
+  let inst=false;try{inst=!!(navigator.getInstalledRelatedApps&&(await navigator.getInstalledRelatedApps()).length)}catch(err){}
+  if(inst){done();return}
+  x.innerHTML=inapp?`<b>Vous êtes dans le navigateur de WhatsApp.</b> Ouvrez cette page dans ${ios?'Safari':'Google Chrome'} (menu ⋮ ou ⋯ › Ouvrir dans ${ios?'Safari':'Chrome'}), puis touchez de nouveau ce bouton.`
+   :ios?`Sur iPhone, l'installation se fait dans <b>Safari</b> : <b>Partager</b> › <b>Sur l'écran d'accueil</b> › <b>Ajouter</b> (voir l'onglet iPhone ci-dessous).`
+   :and?`Chrome ne propose pas l'installation directe. Touchez les <b>trois points</b> › <b>Installer l'application</b> (ou <b>Ajouter à l'écran d'accueil</b> › <b>Installer</b>, jamais « Créer un raccourci »). Si un ancien raccourci MG ERP existe, supprimez-le d'abord de l'écran d'accueil, puis rechargez cette page.`
+   :`<b>Un ancien raccourci bloque l'installation.</b> Tapez <b>${edge?'edge://apps':'chrome://apps'}</b> dans la barre d'adresse, faites un clic droit sur <b>MG ERP</b> (ou MG Compta) › <b>${edge?'Désinstaller':'Supprimer de Chrome'}</b>. Revenez ensuite sur cette page, rechargez-la (touche <b>F5</b>) et cliquez de nouveau sur <b>Installer l'application</b> : la fenêtre « Installer l'application ? » s'affiche. Vos données ne sont pas effacées.`;
+  x.hidden=false;x.scrollIntoView({behavior:'smooth',block:'center'})});
 if(standalone())done();
 else if(ios)it.innerHTML+=" Sur iPhone : suivez les étapes ci-dessous dans <b>Safari</b>.";
 </script>

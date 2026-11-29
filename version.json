@@ -1,1 +1,1 @@
-{"build": "202611291106", "ver": "4", "notes": ["Installation réelle : bandeau « Installer » tant que l'application s'ouvre dans le navigateur ou par un raccourci", "Page d'aide : bouton « Installer l'application » (jamais « Créer un raccourci »)", "Manuel et vidéo : consignes d'installation corrigées"]}
+{"build": "202611291121", "ver": "4", "notes": ["Bouton « Installer » fiabilisé : il guide pas à pas si le navigateur bloque l'installation (ancien raccourci)"]}
