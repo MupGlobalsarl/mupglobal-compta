@@ -807,13 +807,16 @@ function lockScreen(){
   <p class="small muted">Les données sont chiffrées sur ce téléphone (AES-256). Sans le code PIN, elles sont illisibles.</p><p class="small"><a href="aide/" target="_blank" rel="noopener">📘 Manuel et vidéo d'installation</a></p>
 </div>`;
 }
+/* Appareil d'un collaborateur : arrivé par le lien d'invitation (?rejoindre), il ne voit jamais « Créer une nouvelle entreprise » */
+try{if(/[?&]rejoindre\b/.test(location.search))localStorage.setItem('mgc_join_only','1')}catch(e){}
+const joinOnly=()=>{try{return localStorage.getItem('mgc_join_only')==='1'}catch(e){return false}};
 function setupScreen(){
   if(DEMO)return `<div class="lock"><div class="seal">${logoTag('seallogo')}<span class="small">Démonstration</span><b>MupGlobal ERP</b></div><p>La démonstration crée sur ce téléphone une société <b>fictive</b>, déjà remplie d'exemples pour chaque rubrique : ferme, poulets, pisciculture, chantiers solaires, couture, peinture, projets, achats, paie, budgets et rapports.</p><p class="small muted">Elle est séparée de votre vraie société : rien n'est partagé, rien n'est synchronisé. PIN de la démo : <b>000000</b>.</p><div class="btns"><button class="pr" data-act="demoStart" style="flex:1">Créer la démonstration (environ 1 minute)</button></div><div class="btns"><button class="ghost" data-act="demoExit">Revenir à ma société</button></div></div>`;
   const v1=localStorage.getItem(V1KEY);
-  const demoLink='<p class="small" style="text-align:center"><a href="./?demo=1">Découvrir l\'application avec une société de démonstration</a></p>';
+  const demoLink=joinOnly()?'':'<p class="small" style="text-align:center"><a href="./?demo=1">Découvrir l\'application avec une société de démonstration</a></p>';
   return `<div class="lock"><div class="seal">${logoTag('seallogo')}<span class="small">Bienvenue</span><b>MupGlobal ERP</b><span class="small" style="display:block">Gestion intégrale de l'entreprise</span></div>
-  <div class="seg"><button class="${sub.setup!=='join'?'on':''}" data-act="sub" data-k="setup" data-v="new">Créer l'entreprise</button><button class="${sub.setup==='join'?'on':''}" data-act="sub" data-k="setup" data-v="join">Rejoindre (collaborateur)</button></div>
-  ${sub.setup==='join'?`<p>Le gérant vous a envoyé un <b>fichier d'invitation</b>, un <b>code entreprise</b> et un <b>PIN provisoire</b>.</p><label class="bt">Choisir le fichier d'invitation<input type="file" id="joinFile" accept="*/*" hidden></label><p class="small"><a href="aide/" target="_blank" rel="noopener">📘 Vidéo d'installation et manuel</a></p>`:`
+  ${sub.setup!=='new'?`<h2 style="margin:6px 0">Rejoindre l'entreprise</h2><p>Le gérant vous a envoyé un <b>fichier d'invitation</b>, un <b>code entreprise</b> et un <b>PIN provisoire</b>.</p><label class="bt">Choisir le fichier d'invitation<input type="file" id="joinFile" accept="*/*" hidden></label><p class="small"><a href="aide/" target="_blank" rel="noopener">📘 Vidéo d'installation et manuel</a></p>${joinOnly()?'':`<p class="small muted" style="text-align:center;margin-top:18px">Vous êtes le gérant et installez l'application pour la première fois ? <a href="#" data-act="setupNewAsk">Créer une nouvelle entreprise</a></p>`}`:`
+  <p class="small"><a href="#" data-act="sub" data-k="setup" data-v="join">← Retour : rejoindre une entreprise existante</a></p><h2 style="margin:6px 0">Créer une nouvelle entreprise</h2>
   <form id="fsetup"><label class="f">Raison sociale<input name="nom" value="MupGlobal SARL" required></label>
   <label class="f">Votre nom (gérant)<input name="gnom" required></label>
   <div class="row2"><label class="f">Code PIN (6 chiffres ou plus)<input class="pin" type="password" name="pin" inputmode="numeric" minlength="6" required></label><label class="f">Confirmer<input class="pin" type="password" name="pin2" inputmode="numeric" minlength="6" required></label></div>
@@ -921,8 +924,9 @@ Vous êtes invité(e) à rejoindre ${D.settings.nom} dans l'application MupGloba
 
 1. Installez l'application en suivant le guide vidéo (Android, iPhone, ordinateur) :
 ${AIDE_URL()}
+Lien de l'application : ${APP_URL}?rejoindre=1
 
-2. Ouvrez l'application, choisissez « Rejoindre (collaborateur) » et sélectionnez le fichier d'invitation que je vous envoie : ${file}
+2. Ouvrez l'application : l'écran « Rejoindre l'entreprise » s'affiche. Sélectionnez le fichier d'invitation que je vous envoie : ${file}
 
 3. Saisissez le code entreprise et le PIN provisoire que je vous communiquerai séparément, puis choisissez votre propre PIN.
 
@@ -2858,7 +2862,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202611282056',APP_NEWS=[["Nouvelle tuile « Gestion de projet » dans Plus › Opérations : projets, tâches, Gantt, budgets, sous-traitance", "plus", {}, ".mod[data-go=projets]"]];
+const APP_BUILD='202611290914',APP_NEWS=[["L'écran de démarrage s'ouvre sur « Rejoindre l'entreprise » ; les collaborateurs invités ne voient plus « Créer l'entreprise »", "", {}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -4532,6 +4536,7 @@ document.addEventListener('click',ev=>{
     vdel:async()=>{if(!ask('Supprimer définitivement cet élément ?'))return;await vcommit(k,{...(VC[k][id]),del:true},'suppression',k);closeSheet();render()},
     posteNom:async()=>{const eid=($('#pnomEmp')||{}).value;if(!eid)throw new Error('Choisissez un employé');const e=JSON.parse(JSON.stringify(byId('emps',eid))),p=byId('postes',id),old=e.posteId&&byId('postes',e.posteId);if(old&&!ask(e.nom+' occupe actuellement le poste « '+old.intitule+' ». Le nommer plutôt à « '+p.intitule+' » ?'))return;e.posteId=id;e.poste=p.intitule.slice(0,80);await commit('emps',e,'nomination',e.nom+' → '+p.intitule);closeSheet();posteOpen(id);render();toast(e.nom+' nommé(e) : '+p.intitule)},
     posteRet:async()=>{const e=JSON.parse(JSON.stringify(byId('emps',id))),pid=b.dataset.v;if(!ask('Retirer '+e.nom+' de ce poste ? Le poste redeviendra vacant ; l\'employé reste dans le personnel.'))return;e.posteId='';await commit('emps',e,'retrait du poste',e.nom);closeSheet();posteOpen(pid);render()},
+    setupNewAsk:()=>{if(!ask('Créer une NOUVELLE entreprise, séparée de toute société existante ?\n\nRéservé au gérant qui installe l\'application pour la première fois. Un collaborateur doit utiliser son fichier d\'invitation : s\'il crée une entreprise, il ne verra aucune donnée de la société.'))return;sub.setup='new';render()},
     orgModele:()=>orgModele(),orgMaj:()=>orgMaj(),orgRevuMaj:()=>orgRevuMaj(),orgAssoc:()=>orgAssocForm(),depForm2:()=>depForm2(id),depOpen:()=>depOpen(id),posteForm:()=>posteForm(id,b.dataset.v),posteOpen:()=>posteOpen(id),
     delDept:async()=>{if(live(D.postes).some(p=>p.dept===id)||live(D.depts).some(d=>d.parent===id))return toast('Retirez d\'abord ses postes et sous-départements');if(!ask('Supprimer ce département ?'))return;const d=JSON.parse(JSON.stringify(byId('depts',id)));d.del=true;await commit('depts',d,'suppression',d.nom);closeSheet();render()},
     delPoste:async()=>{if(posteHolders(id).length)return toast('Des employés occupent ce poste');if(!ask('Supprimer cette fiche de poste ?'))return;const x=JSON.parse(JSON.stringify(byId('postes',id)));x.del=true;await commit('postes',x,'suppression',x.intitule);closeSheet();render()},
