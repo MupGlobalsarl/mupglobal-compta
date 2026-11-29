@@ -1,1 +1,1 @@
-{"build": "202611291121", "ver": "4", "notes": ["Bouton « Installer » fiabilisé : il guide pas à pas si le navigateur bloque l'installation (ancien raccourci)"]}
+{"build": "202611291201", "ver": "4", "notes": ["Installation et premier affichage plus rapides (pas de double téléchargement, police non bloquante)"]}

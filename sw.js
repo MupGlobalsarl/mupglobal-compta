@@ -1,7 +1,7 @@
-const C='mgcompta-v4-31';
+const C='mgcompta-v4-32';
 const F=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
-// Installation : copie fraîche (sans le cache HTTP) de l'application
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
+// Installation : copie de l'application revalidée (réponse 304 si déjà téléchargée : pas de double téléchargement)
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'no-cache'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 // Démarrage immédiat depuis la copie du téléphone ; internet est consulté en arrière-plan.
 // Seuls version.json et le rechargement « Mettre à jour maintenant » (?u=) passent d'abord par internet.
