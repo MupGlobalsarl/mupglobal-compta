@@ -1,1 +1,1 @@
-{"build": "202612021728", "ver": "4", "notes": ["Clé des données financières : QR code et code à 6 chiffres, sans fichier (Réglages › Sécurité › Donner la clé)", "Organigramme : nom et photo du gérant, identique sur tous les appareils, nomination depuis la fiche utilisateur"]}
+{"build": "202612021752", "ver": "4", "notes": ["Synchronisation fiable même si les appareils n'ont pas la même heure", "Diagnostic : comparer deux appareils, contrôle de cohérence, refus expliqués, bouton « Tout resynchroniser »", "Le gérant est reconnu comme directeur général dans l'organigramme"]}
