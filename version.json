@@ -1,1 +1,1 @@
-{"build": "202612021207", "ver": "4", "notes": ["Retirer l'entreprise de cet appareil : vos saisies sont envoyées puis seules les données de MupGlobal ERP sont effacées (Réglages › Sécurité)"]}
+{"build": "202612021306", "ver": "4", "notes": ["Invitation par QR code : la personne scanne, tape un code à 6 chiffres et choisit son PIN — plus de fichier ni de code entreprise", "Ajouter un de mes appareils : même QR code, ou code d'invitation à taper sur un ordinateur"]}
