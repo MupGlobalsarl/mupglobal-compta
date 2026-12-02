@@ -2031,9 +2031,53 @@ const geoBlock=()=>`<div class="card" style="background:var(--bg2,#f4f8f4)"><b>�
   <label class="f">Ou surface saisie à la main (m²)<input type="number" name="surf" min="0" step="1" placeholder="si pas de mesure GPS"></label></div>`;
 
 /* ---------- Contrats de travail générés depuis l'organigramme (à faire relire par l'avocat conseil) ---------- */
+/* ---------- Clauses propres à chaque poste de l'organigramme ---------- */
+const CL={
+ caisse:['Responsabilité de caisse','Le Travailleur a la garde des fonds qui lui sont confiés. Il enregistre chaque mouvement sur pièce validée, arrête la caisse chaque jour avec un responsable et signe le brouillard de caisse. Tout écart est signalé le jour même ; les écarts injustifiés peuvent entraîner les mesures prévues par la loi et le règlement intérieur.'],
+ stock:['Responsabilité des stocks et des achats','Le Travailleur est responsable de la garde, des entrées et des sorties de stock sur bons signés, et participe aux inventaires. Il met en concurrence les fournisseurs selon les procédures de la Société et n\'accepte aucun cadeau, commission ou avantage d\'un fournisseur.'],
+ compta:['Fiabilité des comptes et secret professionnel','Le Travailleur tient la comptabilité selon le référentiel SYSCOHADA, prépare les déclarations fiscales et sociales dans les délais et respecte le secret sur toutes les informations financières de la Société.'],
+ banque:['Délégation financière','Le Travailleur peut recevoir, par écrit, une délégation de signature bancaire ou d\'engagement de dépenses, dans les limites et selon la double validation fixées par le Gérant. Il ne peut engager la Société au-delà de ces limites.'],
+ audit:['Indépendance de l\'audit','Le Travailleur exerce ses contrôles en toute indépendance. Il a accès à tous les documents et sites de la Société et remet ses rapports d\'audit aux associés, sans qu\'aucune sanction ne puisse résulter du seul contenu objectif de ses constats.'],
+ juri:['Secret et conformité','Le Travailleur respecte le secret sur les dossiers juridiques, les contrats et la vie sociale de la Société, et veille au respect des obligations légales et réglementaires.'],
+ hse:['Autorité en matière de sécurité','Le Travailleur peut arrêter tout travail présentant un danger grave et imminent pour les personnes, dans l\'attente des mesures correctives, et en rend compte immédiatement à la direction.'],
+ si:['Systèmes d\'information','Le Travailleur administre MupGlobal ERP et le parc informatique, protège les accès et les sauvegardes, respecte la charte informatique et ne divulgue aucun code ni donnée. Il peut être appelé à intervenir hors des heures normales en cas d\'incident, dans les conditions de la loi.'],
+ rh:['Données personnelles du personnel','Le Travailleur traite les dossiers du personnel, la paie et les données personnelles avec une stricte confidentialité et ne les communique qu\'aux personnes habilitées.'],
+ com:['Objectifs, commissions et clientèle','Le Travailleur reçoit chaque année des objectifs écrits. Une part variable peut lui être versée selon un barème communiqué par écrit. La clientèle développée reste celle de la Société ; il ne détourne ni client ni affaire à son profit ou au profit d\'un tiers.'],
+ dir:['Fonctions de direction','Le Travailleur, membre du comité de direction, dispose de l\'autorité nécessaire sur son équipe, rend compte au Gérant et respecte les décisions des associés et du comité de direction.'],
+ elec:['Habilitation électrique et travaux à risque','Le Travailleur n\'intervient sur une installation électrique que s\'il est habilité pour ce type d\'opération, après consignation, et respecte les règles du travail en hauteur. Il porte en permanence les équipements de protection fournis.'],
+ sites:['Interventions chez les clients','Le Travailleur peut intervenir sur les sites des clients, y compris industriels et miniers ; il respecte alors en plus les règles de sécurité et d\'accès propres à ces sites.'],
+ ferme:['Travaux agricoles et saisonniers','Les horaires peuvent varier selon les saisons, les campagnes et les soins aux animaux, dans le respect de la durée légale et des repos. Le Travailleur applique les règles de biosécurité de l\'élevage et utilise les produits de traitement avec les protections prescrites.'],
+ atelier:['Matières, machines et qualité','Le Travailleur est responsable des tissus, matières et machines qui lui sont confiés, respecte les fiches de fabrication et les délais de livraison et signale toute perte ou panne.'],
+ peint:['Produits et travail en hauteur','Le Travailleur utilise les peintures et solvants avec les protections prescrites (masque, gants, aération) et respecte les règles d\'utilisation des échafaudages et échelles.'],
+ assist:['Discrétion','Le Travailleur respecte une discrétion absolue sur l\'agenda, le courrier, les réunions et les décisions de la direction dont il/elle a connaissance.']};
+function posteProfile(p){const n=nrm(p&&p.intitule),cat=p&&p.cat||'',k=[];let type='CDI',note='';
+  if(!p)return {type,k,note:'Aucun poste : nommez d\'abord l\'employé dans l\'organigramme.'};
+  if(isDGPoste(p)){note='Le gérant d\'une SARL est un mandataire social nommé par les associés : il n\'a pas besoin d\'un contrat de travail, sauf pour des fonctions techniques distinctes et réellement subordonnées. À voir avec l\'avocat.';k.push('dir')}
+  if(/assistant\(?e?\)? de direction/.test(n))k.push('assist');
+  if(/audit/.test(n))k.push('audit','dir');
+  if(/juri/.test(n))k.push('juri');
+  if(/qhse|securite/.test(n))k.push('hse','sites');
+  if(/systemes d.information|informati/.test(n))k.push('si');
+  if(/\bdaf\b|financier/.test(n))k.push('compta','banque','dir');
+  if(/comptable/.test(n))k.push('compta');
+  if(/caiss/.test(n))k.push('caisse');
+  if(/magasin|achet|logisti/.test(n))k.push('stock');
+  if(/\bdrh\b|ressources humaines/.test(n))k.push('rh');
+  if(/commercial|marketing/.test(n))k.push('com');
+  if(/directeur|directrice/.test(n)&&!k.includes('dir'))k.push('dir');
+  if(/electri|solaire|energie|technicien/.test(n))k.push('elec','sites');
+  if(/ferme|agricol|eleveur|elevage|pisci|agro/.test(n)){k.push('ferme');if(/ouvrier|eleveur/.test(n)){type='CDD';note='Ouvrier agricole : un CDD pour un ouvrage déterminé (campagne) convient au travail saisonnier ; un CDI si l\'emploi est permanent.'}}
+  if(/coutur|atelier/.test(n))k.push('atelier');
+  if(/peint/.test(n))k.push('peint','sites');
+  if(/chef du pole/.test(n)){k.push('dir','sites');if(/services/.test(n))k.push('atelier','peint')}
+  if(/operations/.test(n))k.push('sites');
+  if(cat==='Stagiaire')type='STG';
+  if(/partenaire|consultant/.test(n))type='PRE';
+  return {type,k:[...new Set(k)],note}}
+
 const CTR_T={CDI:'Contrat de travail à durée indéterminée',CDD:'Contrat de travail à durée déterminée',STG:'Convention de stage',PRE:'Contrat de prestation de services'};
 function ctrDefaults(e){const p=byId('postes',e.posteId),d=p&&byId('depts',p.dept),n=nrm((p&&p.intitule)+' '+(d&&d.nom)+' '+(d&&d.code)),cat=p&&p.cat||'';
-  return {type:cat==='Stagiaire'?'STG':/partenaire|consultant|conseil externe/.test(n)?'PRE':'CDI',confid:['Direction','Cadre'].includes(cat)||/financ|comptab|caiss|juri|systemes d.information|\bsi\b|audit/.test(n),
+  const pf=posteProfile(p);return {type:pf.type,confid:['Direction','Cadre'].includes(cat)||/financ|comptab|caiss|juri|systemes d.information|\bsi\b|audit/.test(n),
     pi:/systemes d.information|\bsi\b|logiciel|informati|energie|solaire|electri/.test(n),mobil:/pole|chantier|ferme|agro|energie|operations|technicien|ouvrier/.test(n),obj:/commercial|marketing|vente/.test(n),hse:/ouvrier|technicien|electri|solaire|ferme|agro|chantier|peint|hse|qhse/.test(n)||cat==='Ouvrier'}}
 function empCtrForm(id){const e=byId('emps',id);if(!e)return;const p=byId('postes',e.posteId),df=ctrDefaults(e);
   openSheet(`<h2>Contrat de ${esc(e.nom)}</h2><p class="small muted">${p?esc(p.intitule)+' · '+esc(p.cat||'')+' · '+esc((byId('depts',p.dept)||{}).nom||''):'Aucun poste dans l\'organigramme : nommez d\'abord l\'employé pour un contrat complet.'}</p><form id="fctr" data-id="${esc(id)}">
@@ -2044,7 +2088,8 @@ function empCtrForm(id){const e=byId('emps',id);if(!e)return;const p=byId('poste
   <div class="row2"><label class="f">Rémunération mensuelle de base<input type="number" name="sal" min="0" step="0.01" value="${+e.base||''}"></label><label class="f">Devise<select name="cur">${optCur(e.cur||'USD')}</select></label></div>
   <label class="f">Horaire de travail<input name="hor" value="Selon l'horaire en vigueur dans l'entreprise, dans le respect de la durée légale du travail" maxlength="200"></label>
   <label class="f">Avantages (logement, transport, primes…)<input name="av" maxlength="300" placeholder="Indemnités de logement et de transport conformément à la réglementation en vigueur"></label>
-  <p class="small"><b>Clauses proposées selon le poste</b> (cochez ou décochez) :</p>
+  ${(()=>{const pf=posteProfile(p);return `${pf.note?`<p class="small" style="border-left:3px solid #B7791F;padding-left:8px">${esc(pf.note)}</p>`:''}${pf.k.length?`<p class="small"><b>Clauses propres au poste « ${esc(p.intitule)} »</b> :</p>${pf.k.map(c=>`<label class="chk"><input type="checkbox" name="pc_${c}" checked> ${esc(CL[c][0])}</label>`).join('')}`:''}`})()}
+  <p class="small"><b>Clauses générales</b> (cochez ou décochez) :</p>
   <label class="chk"><input type="checkbox" name="confid" ${df.confid?'checked':''}> Confidentialité et protection des données (accès à MupGlobal ERP)</label>
   <label class="chk"><input type="checkbox" name="pi" ${df.pi?'checked':''}> Propriété intellectuelle (logiciels MupSOLAR, Pompage solaire, Électricité de bâtiment, études, plans)</label>
   <label class="chk"><input type="checkbox" name="mobil" ${df.mobil?'checked':''}> Mobilité sur les chantiers, la ferme et les sites des clients</label>
@@ -2067,6 +2112,7 @@ function ctrHtml(e,F){const S=D.settings,p=byId('postes',e.posteId),d=p&&byId('d
   if(F.hse)h+=A('Hygiène et sécurité',`<p>${Emp} respecte les consignes de sécurité, porte en permanence les équipements de protection individuelle fournis et signale sans délai tout danger, incident ou accident. Le non-respect grave de ces règles constitue une faute.</p>`);
   if(F.confid)h+=A('Confidentialité et protection des données',`<p>${Emp} garde strictement confidentielles, pendant et après le contrat, les informations dont il/elle a connaissance : données financières, clients, prix, salaires, études, codes d'accès et contenu de MupGlobal ERP. Il/elle n'en fait aucune copie ni usage personnel et restitue tout document et matériel à la fin du contrat.</p>`);
   if(F.pi)h+=A('Propriété intellectuelle',`<p>Les logiciels (notamment MupSOLAR, MupGlobal Pompage solaire et MupGlobal Électricité de bâtiment), programmes, études, plans, dimensionnements et documents réalisés par ${emp} dans l'exercice de ses fonctions ou avec les moyens de la Société appartiennent à la Société, qui peut les exploiter, les modifier et les vendre librement.</p>`);
+  for(const c of Object.keys(CL))if(F['pc_'+c])h+=A(CL[c][0],`<p>${esc(CL[c][1]).replace(/le Travailleur/g,emp).replace(/Le Travailleur/g,Emp)}</p>`);
   h+=A('Fin du contrat',`<p>${T==='CDI'?'Chaque partie peut mettre fin au contrat moyennant le préavis et selon les formes prévues par le Code du travail. La faute lourde peut justifier une rupture sans préavis dans les conditions de la loi.':T==='PRE'?'Chaque partie peut résilier le contrat par écrit moyennant un préavis de quinze jours ; en cas de manquement grave, la résiliation est immédiate après mise en demeure restée sans effet.':'Le contrat prend fin à son terme. Il ne peut être rompu avant ce terme que dans les cas prévus par la loi.'} À la fin du contrat, ${emp} restitue le matériel, les documents et ses accès à MupGlobal ERP, qui sont désactivés.</p>`);
   h+=A('Litiges',`<p>${T==='PRE'?'Tout litige est soumis aux juridictions compétentes de Lubumbashi, après tentative de règlement amiable.':'Tout différend est soumis à la procédure de conciliation devant l\'Inspection du travail, puis, à défaut, au tribunal du travail compétent de Lubumbashi.'}</p>`);
   h+=`<p style="margin-top:18px">Fait à Lubumbashi, le ${dfr(today())}, en deux exemplaires originaux.</p><table style="width:100%;margin-top:24px;border:0"><tr><td style="border:0;width:50%;vertical-align:top"><b>Pour la Société</b><br>${esc(g.nom)}, Gérant<br><br>${S.signature&&RX.img.test(S.signature)?`<img src="${S.signature}" style="max-height:70px">`:'<br><br>'}</td><td style="border:0;vertical-align:top"><b>${Emp}</b><br>${esc(e.nom)}<br><i>« Lu et approuvé »</i><br><br><br></td></tr></table>
@@ -2074,7 +2120,7 @@ function ctrHtml(e,F){const S=D.settings,p=byId('postes',e.posteId),d=p&&byId('d
 async function ctrPrint(id,F){const e=byId('emps',id);if(!e)throw new Error('Employé introuvable');if(F.type==='CDD'&&F.fin&&F.fin<=F.debut)throw new Error('La date de fin doit suivre la date de début');
   await audit('contrat généré','emps',id,CTR_T[F.type]+' — '+e.nom);closeSheet();return doPrint(`<div class="doc rap">${ctrHtml(e,F)}</div>`)}
 function ctrList(){const E=live(D.emps).filter(e=>e.actif!==false),P=e=>byId('postes',e.posteId);const S=[...E].sort((a,b)=>{const pa=P(a),pb=P(b);if(pa&&pb)return posteSort(pa,pb);return pa?-1:pb?1:a.nom.localeCompare(b.nom)});
-  return `<p class="small">Chaque employé, dans l'ordre de l'organigramme, avec le modèle de contrat adapté à son poste (fonction, rattachement, missions de la fiche de poste et clauses proposées selon le métier).</p>${S.length?S.map(e=>{const p=P(e),df=ctrDefaults(e);return `<div class="card"><div class="top"><b>${esc(e.nom)}</b><span class="tag">${CTR_T[df.type].replace(/^Contrat de travail /,'').replace(/^Contrat de /,'')}</span></div><div class="small muted">${p?esc(p.intitule)+' · '+esc((byId('depts',p.dept)||{}).nom||''):'<span class="neg">Sans poste dans l\'organigramme</span>'}</div><div class="btns"><button class="pr" data-act="empCtr" data-id="${esc(e.id)}">Préparer le contrat</button></div></div>`}).join(''):'<p class="empty">Aucun employé actif.</p>'}`}
+  return `<p class="small">Chaque employé, dans l'ordre de l'organigramme, avec le modèle de contrat adapté à son poste (fonction, rattachement, missions de la fiche de poste et clauses proposées selon le métier).</p>${S.length?S.map(e=>{const p=P(e),df=ctrDefaults(e);const pf=posteProfile(p);return `<div class="card"><div class="top"><b>${esc(e.nom)}</b><span class="tag">${CTR_T[df.type].replace(/^Contrat de travail /,'').replace(/^Contrat de /,'')}</span></div><div class="small muted">${p?esc(p.intitule)+' · '+esc((byId('depts',p.dept)||{}).nom||''):'<span class="neg">Sans poste dans l\'organigramme</span>'}</div>${pf.k.length?`<div class="small">Clauses du poste : ${pf.k.map(c=>esc(CL[c][0])).join(' · ')}</div>`:''}${pf.note?`<div class="small" style="color:#B7791F">${esc(pf.note)}</div>`:''}<div class="btns"><button class="pr" data-act="empCtr" data-id="${esc(e.id)}">Préparer le contrat</button></div></div>`}).join(''):'<p class="empty">Aucun employé actif.</p>'}`}
 
 let JOIN=null,JRCAM=[];
 async function joinStart(text){JOIN={text};openSheet(`<h2>Rejoindre l'entreprise</h2><form id="fjoin">
@@ -3994,7 +4040,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612021908',APP_NEWS=[["Organigramme : poste du gérant jamais vacant, répartition par département, cases Commissaire aux comptes, Assistant(e), Conseils externes, Partenaires clés", "organisation", {}, ""], ["Fiches de poste dans l'ordre hiérarchique ; rôle réglé automatiquement selon le poste", "organisation", {"orv": "pos"}, ""], ["Juridique › Contrats de travail : modèle adapté à chaque employé selon l'organigramme (PDF)", "juridique", {"jv": "ctr"}, ""], ["Rapport du jour : photos de la galerie, position GPS et mesure de la surface travaillée", "terrain", {}, ""]];
+const APP_BUILD='202612022015',APP_NEWS=[["Contrats de travail adaptés à chacun des 26 postes : type conseillé et clauses du métier (caisse, stocks, habilitation électrique, ferme…)", "juridique", {"jv": "ctr"}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
