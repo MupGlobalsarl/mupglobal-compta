@@ -746,9 +746,12 @@ function stockOK(itemId,moves){
   let q=0;for(const m of moves.filter(m=>m.item===itemId&&!m.del&&m.st!=='X').sort((a,b)=>a.date.localeCompare(b.date)||a.upd-b.upd)){const n=+m.q||0;if(m.type==='E')q+=n;else if(m.type==='S')q-=n;else if(m.type==='I')q=n;if(q<-1e-9)return false}return true;
 }
 /* Règles d'autorisation : appliquées à la saisie ET à chaque import */
+const offAt=u=>u&&u.actif===false?(+u.offAt||+u.upd||0):Infinity;
+const signedWhileActive=(u,r)=>!!u&&(u.actif!==false||(+r.upd||0)<offAt(u));
 function canWrite(u,c,r,old){
   if(c==='users'&&!old&&!D.users.length&&r.id===r.by&&r.role==='Gérant')return '';
-  if(!u||u.del||u.actif===false)return 'auteur inconnu ou retiré';
+  if(!u||u.del)return 'auteur inconnu';
+  if(!signedWhileActive(u,r))return 'saisi après le retrait de son auteur';
   if(r.by!==u.id)return 'auteur incohérent';
   if(old&&old.cr!==r.cr)return 'créateur modifié';
   if(!old&&r.cr!==u.id)return 'créateur incohérent';
@@ -979,7 +982,7 @@ async function merge(inc,join){
       if(join&&u.by===u.id&&u.role==='Gérant'&&!old){signer=u;key=u.keys.find(k=>k.kid===u.kid)}
       else{signer=old&&u.by===u.id?old:D.users.find(x=>x.id===u.by&&!x.del);key=signer&&signer.keys.find(k=>k.kid===u.kid);if(key&&!keyOK(key,u))key=null}
       if(!signer||!key)continue;
-      if(signer.role!=='Gérant'||signer.actif===false)continue;
+      if(signer.role!=='Gérant'||!signedWhileActive(signer,u))continue;
       if(!await verifySig(u,key)){u._ok=1;rej('users',u,'signature invalide');continue}
       delete u._ok;const i=D.users.findIndex(x=>x.id===u.id);if(i<0)D.users.push(u);else D.users[i]=u;rep.acc++;changed=true;u._ok=1;
       if(join)rep.root=rep.root||(u.role==='Gérant'&&u.by===u.id?u:null);}
@@ -1537,7 +1540,7 @@ async function unlock(id,pin){
   const v=JSON.parse(dec.decode(await aesD(DEK,HDR.data)));D=v.D;LOC=v.LOC;for(const c of COLL)D[c]=D[c]||[];ME=id;h.fails=0;h.until=0;VER++;
   SESSION_RAW=raw;SESSION_PJ=JSON.parse(dec.decode(PJB));
   const u=meU();if(!u||u.del||u.actif===false||revokedMe()){wipeDevice();throw new Error('Cet utilisateur a été retiré par le gérant')}
-  UI.lastUser=id;saveUI();finPurge();if(urlKey()){if(LOC.fk){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>toast('Cet appareil a déjà la clé des données financières'),600)}else{sub.reg='securite';setTimeout(()=>{go('reglages')},300)}}await audit('connexion','users',id,u.nom);if(finOn()&&LOC.fk)annuAll().catch(e=>console.warn('annu',e));if(perm('valider',u))await pcgFix().catch(e=>console.warn('pcgFix',e));
+  UI.lastUser=id;saveUI();finPurge();if(LOC.fixRej!==3){LOC.fixRej=3;LOC.lastPull='1970-01-01T00:00:00Z';LOC.devSeen={};LOC.rejLog=[]}if(urlKey()){if(LOC.fk){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>toast('Cet appareil a déjà la clé des données financières'),600)}else{sub.reg='securite';setTimeout(()=>{go('reglages')},300)}}await audit('connexion','users',id,u.nom);if(finOn()&&LOC.fk)annuAll().catch(e=>console.warn('annu',e));if(perm('valider',u))await pcgFix().catch(e=>console.warn('pcgFix',e));
   if(SRV())setTimeout(()=>pull().then(()=>push()).catch(e=>{SYNC.err=e.message}),500);
   if(h.must){render();changePinForm(true);return}
 }
@@ -2446,7 +2449,7 @@ async function empEnd(id,F){const e0=byId('emps',id);if(!perm('paie'))throw new 
   if(!ask('Confirmer la fin de contrat de '+e0.nom+' au '+dfr(F.date)+(block?' et le blocage immédiat de son accès':'')+' ?'))return;
   const e=JSON.parse(JSON.stringify(e0));e.actif=false;e.sortie=F.date;e.motifSortie=String(F.motif||'').slice(0,60);e.noteSortie=String(F.note||'').slice(0,200);e.posteId='';
   await commit('emps',e,'fin de contrat',e.nom+' — '+e.motifSortie+' au '+dfr(F.date));
-  if(block){const u=JSON.parse(JSON.stringify(u0));u.actif=false;for(const k of u.keys)if(!k.rev)k.rev=NOW();await commit('users',u,'blocage de l\'accès',u.nom+' (fin de contrat)')}
+  if(block){const u=JSON.parse(JSON.stringify(u0));u.actif=false;u.offAt=NOW();for(const k of u.keys)if(!k.rev)k.rev=NOW();await commit('users',u,'blocage de l\'accès',u.nom+' (fin de contrat)')}
   closeSheet();render();schedulePush();toast(e.nom+' : contrat terminé'+(block?', accès bloqué':''))}
 /* Un appareil dont l'utilisateur est retiré, ou dont la clé est révoquée, efface les données de l'entreprise. */
 const revokedMe=()=>{const u=meU();if(!u)return false;const k=(u.keys||[]).find(x=>x.kid===KID);return u.del||u.actif===false||!!(k&&k.rev)};
@@ -3912,7 +3915,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612021752',APP_NEWS=[["Synchronisation fiable même si les appareils n'ont pas la même heure", "reglages", {"reg": "sync"}, ""], ["Diagnostic : comparer deux appareils, contrôle de cohérence, refus expliqués, bouton « Tout resynchroniser »", "reglages", {"reg": "sync"}, ""], ["Le gérant est reconnu comme directeur général dans l'organigramme", "organisation", {}, ""]];
+const APP_BUILD='202612021817',APP_NEWS=[["Correction : ce qu'un compte a créé avant son retrait reste valable sur tous les appareils (fin des refus et des écarts entre PC et téléphone)", "organisation", {}, ""], ["Au premier démarrage, chaque appareil reprend toutes les données du serveur pour récupérer ce qui avait été refusé", "reglages", {"reg": "sync"}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -5798,7 +5801,7 @@ async function submitForm(f,F){switch(f.id){
     case 'fps':{const s=JSON.parse(JSON.stringify(byId('slips',f.dataset.id)));if(TR(F.tr)[2]!==s.cur)throw new Error('Devise du compte différente du salaire');const net=slipCalc(s).net,nB=toBase(net,s.cur,s.rate),emp=byId('emps',s.emp)||{};
       const e={id:uid(),date:F.date,jr:TR(F.tr)[3],piece:'PAIE-'+s.mois,lib:'Paiement salaire — '+emp.nom,act:emp.act||'act5',src:{type:'paiepay',ref:s.id},st:'V',lines:[{c:'422',d:nB,k:0,t:''},{c:F.tr,d:0,k:nB,t:'',fx:{cur:s.cur,a:net}}]};
       await commit('entries',e,'paiement salaire',emp.nom);s.st='P';s.paid=F.date;s.payEntry=e.id;await commit('slips',s,'salaire payé',emp.nom);closeSheet();render();toast('Salaire payé');break}
-    case 'fu':{const id=f.dataset.id;const u=id?JSON.parse(JSON.stringify(byId('users',id))):{id:uid(),keys:[],actif:true};u.nom=F.nom.slice(0,120);if(F.role&&id!==ME)u.role=F.role;if(id&&id!==ME)u.actif=!!F.actif;u.projs=live(D.projects).filter(p=>F['pj_'+p.id]).map(p=>p.id);await commit('users',u,id?'modification utilisateur':'nouvel utilisateur',u.nom+' — '+u.role);if('posteId' in F)await userNominate(u,F.posteId);closeSheet();render();if(!id){userForm(u.id);toast('Créez maintenant son invitation')}break}
+    case 'fu':{const id=f.dataset.id;const u=id?JSON.parse(JSON.stringify(byId('users',id))):{id:uid(),keys:[],actif:true};u.nom=F.nom.slice(0,120);if(F.role&&id!==ME)u.role=F.role;if(id&&id!==ME){const was=u.actif!==false;u.actif=!!F.actif;if(was&&!u.actif)u.offAt=NOW();if(u.actif)delete u.offAt}u.projs=live(D.projects).filter(p=>F['pj_'+p.id]).map(p=>p.id);await commit('users',u,id?'modification utilisateur':'nouvel utilisateur',u.nom+' — '+u.role);if('posteId' in F)await userNominate(u,F.posteId);closeSheet();render();if(!id){userForm(u.id);toast('Créez maintenant son invitation')}break}
     case 'finv':await makeInvite(f.dataset.id,F.tmp);render();break;
     case 'fas':await saveAsset(F);closeSheet();render();toast('Immobilisation enregistrée');break;
     case 'faff':await saveAff(f,F);break;
