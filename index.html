@@ -695,7 +695,7 @@ const meU=()=>byId('users',ME);
 const role=()=>meU()?.role||'Saisie';
 const PERMS=[['valider','Valider les écritures, émettre factures et avoirs, encaisser, contrepasser'],['etats','Voir le tableau de bord et les états financiers'],['paie','Gérer les employés et la paie'],['stocks','Gérer les stocks (articles et mouvements)'],['immo','Immobilisations et rapprochement bancaire'],['tiers','Créer et modifier clients et fournisseurs'],['projets','Créer et piloter les projets et les tâches'],['ferme','Ferme maraîchère : parcelles, campagnes, opérations'],['poulets','Poulets de chair : bandes et registre d\'élevage'],['chantiers','Électricité et solaire : chantiers, matériel, main-d\'œuvre'],['atelier','Couture et peinture : commandes, mesures, chantiers de peinture'],['achats','Achats : demandes, bons de commande, réceptions'],['pisci','Pisciculture : lots, aliment, pêches, récoltes'],['materiel','Matériel : équipements, entretiens, carburant'],['suivi','Suivi terrain : rapports du jour et photos du site'],['rh','Organisation : départements, fiches de poste, photos du personnel'],['bp','Business plans'],['contrats','Contrats (confidentiel, coffre)'],['gouvernance','Gouvernance : associés, réunions, PV (confidentiel, coffre)'],['juridique','Juridique : avocat, dossiers, obligations (confidentiel, coffre)'],['hse','Hygiène, sécurité, environnement'],['sav','Service client et réclamations'],['archives','Archives et documents officiels'],['ao','Appels d\'offres'],['risques','Risques et audit interne'],['assurances','Assurances et sinistres']];
 const BUILTIN={'Gérant':null,'Comptable':null,'Saisie':['stocks','tiers','ferme','poulets','suivi'],'Chef de chantier':['suivi','projets','stocks','hse','materiel'],'Ouvrier':['suivi'],'Avocat':['juridique','contrats']};const NOFIN=['Ouvrier','Avocat'];
-function perm(p,u){u=u||meU();if(!u)return false;const r=u.role;if(r==='Gérant'||r==='Comptable')return true;if(Array.isArray(BUILTIN[r]))return BUILTIN[r].includes(p);const ro=D.roles&&D.roles.find(x=>x.id===r&&!x.del);return !!(ro&&ro.perms&&ro.perms[p])}
+function perm(p,u){u=u||meU();if(!u)return false;const r=u.role;if(r==='Gérant')return true;if(r==='Comptable')return !['contrats','gouvernance','juridique'].includes(p);if(Array.isArray(BUILTIN[r]))return BUILTIN[r].includes(p);const ro=D.roles&&D.roles.find(x=>x.id===r&&!x.del);return !!(ro&&ro.perms&&ro.perms[p])}
 const VOK=v=>!D?true:(XOK[v]?XOK[v]():modOK(v));
 const caK=(from,to,act)=>solde(perBal(from,to,act),['70'],'C');
 const empOfUser=uid=>{const L=live(D.emps).filter(e=>e.actif!==false),u=byId('users',uid)||{};return L.find(e=>e.uid===uid)||L.find(e=>!e.uid&&String(e.nom||'').trim().toLowerCase()===String(u.nom||'').trim().toLowerCase())};
@@ -784,6 +784,7 @@ function canWrite(u,c,r,old){
       break;
     case 'slips':
       if(!perm('paie',u))return 'droit « paie » requis';
+      if(R!=='Gérant'&&!r.del&&((r.st==='V'&&(!old||old.st==='B'))||(old&&old.st==='V'&&r.st==='P'))){const e=D.emps.find(x=>x.id===r.emp);if(e&&e.uid===u.id)return 'vous ne pouvez pas valider ni payer votre propre salaire : demandez au gérant';if(e&&e.baseBy===u.id&&e.baseAt&&(r.upd||0)-e.baseAt<60*864e5)return 'vous avez fixé le salaire de '+e.nom+' il y a moins de 60 jours : la validation et le paiement de son bulletin reviennent à une autre personne (gérant)'}
       if(old){const t=old.st+'>'+r.st;
         if(old.st==='B'){if(lockedFor(dt,r.upd)&&!r.del)return 'période clôturée'}
         else if(t==='V>P'){if(!sameExcept(old,r,['st','paid','payEntry']))return 'bulletin validé intangible'}
@@ -1121,7 +1122,7 @@ function kpi5(){const t=today(),m0=t.slice(0,8)+'01',ms=[];for(let k=5;k>=0;k--)
     T.push(['wallet','k3','Chiffre d\'affaires (mois)',money(M),P?tr((r>=0?'↑ +':'↓ ')+r+' %',r):tr('',0),S,'#ef7d00','direction'])}
   const em=live(D.emps).filter(x=>x.actif!==false);T.push(['users','k4','Employés',em.length,tr('↑ +'+em.filter(x=>(x.emb||'')>=m0).length+' ce mois',1),ms.map(([,b])=>em.filter(x=>!x.emb||x.emb<=b).length),'#7c4ddb','organisation']);
   const due=b=>live(D.tasks).filter(x=>pOK(x.projet)&&x.fin<=b),rate=b=>{const l=due(b);return l.length?Math.round(100*l.filter(x=>(+x.av||0)>=100).length/l.length):0};const rs=ms.map(([,b])=>rate(b));
-  T.push(['check','k5','Taux de réalisation',(due(t).length?rs[5]:'—')+(due(t).length?' %':''),tr((rs[5]-rs[4]>=0?'↑ +':'↓ ')+(rs[5]-rs[4])+' pts',rs[5]-rs[4]),rs,'#0f9d9a','projets']);
+  T.push(['check','k5','Taux de réalisation',(due(t).length?rs[5]:'—')+(due(t).length?' %':''),tr('tâches échues terminées',0),[],'#0f9d9a','projets']);
   return `<div class="kp5">${T.map(([ic,c,l,v,trh,ser,col,g])=>`<button class="kp" data-go="${g}"><i class="${c}">${ico(ic)}</i><span class="kt"><span class="kl">${l}</span><span class="kv"><b class="kpv">${v}</b>${trh}</span></span>${spark(ser,col)}</button>`).join('')}</div>`}
 function heroSlides(){const S=D.settings,t=today();const act=projsActifs();if(!act.length)return [];
   const ph0=S.phare&&byId('projects',S.phare),phare=ph0&&pActive(ph0)&&pOK(ph0.id)?ph0:act.slice().sort((a,b)=>(+b.budget||0)-(+a.budget||0))[0];
@@ -3512,7 +3513,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612021020',APP_NEWS=[["Confidentialité : chaque rôle ne voit que les montants de ses droits ; rubriques non autorisées bloquées", "accueil", {}, ""], ["Caisse et mobile money : une sortie supérieure au solde est refusée", "saisir", {}, ".qt4"], ["Nominations : un seul titulaire par poste de direction, rôle conseillé selon le poste", "organisation", {}, ""], ["Utilisateurs : poste de l'organigramme et rôle conseillé affichés", "reglages", {"reg": "users"}, ""], ["Tableau de bord : chiffre d'affaires = compte 70, chiffres de l'exercice affiché, alertes classées par urgence", "direction", {}, ".kpn"]];
+const APP_BUILD='202612021035',APP_NEWS=[["Montants masqués aussi dans les fiches pour les rôles sans accès aux finances", "activites", {}, ""], ["Comptable : coffre réservé au gérant ; pas de validation ni de paiement de son propre salaire ni d'un salaire qu'il vient de fixer", "paie", {}, ""], ["Taux de réalisation : seule la valeur actuelle, sans fausse courbe", "accueil", {}, ".kp5"]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -4132,7 +4133,7 @@ function refProj(ref){if(!ref)return '';if(ref.t==='proj')return ref.id;if(ref.t
 const refOK=ref=>pOK(refProj(ref));
 function projScopeField(u){const ps=live(D.projects).filter(p=>!['Clôturé','Annulé','Perdu'].includes(p.statut));if(!ps.length)return '';const on=new Set(u.projs||[]);
   return `<details ${on.size?'open':''}><summary><b>Limiter aux projets suivants</b> <span class="small muted">(${on.size?on.size+' projet(s)':'tous les projets'})</span></summary><p class="small muted">Si vous cochez des projets, cette personne ne voit et ne renseigne que ceux-là (chef de chantier, ouvrier). Sans case cochée : tous les projets autorisés par son rôle.</p>${ps.map(p=>`<label class="chk"><input type="checkbox" name="pj_${esc(p.id)}" ${on.has(p.id)?'checked':''}> ${esc(p.nom)}</label>`).join('')}</details>`}
-const ROLE_INFO={'Chef de chantier':'Projets et tâches de ses chantiers, rapports et photos, stocks de chantier, sécurité, matériel. Aucune comptabilité.','Ouvrier':'Ses tâches, rapport du jour et photos. Aucune donnée financière.','Avocat':'Contrats et juridique (avec le code du coffre). Ne peut ni saisir en comptabilité, ni payer, ni voir la paie.'};
+const ROLE_INFO={'Comptable':'Toute la gestion (comptabilité, factures, paie, stocks, projets…) sauf le coffre (contrats, gouvernance, juridique), réservé au gérant. Ne peut ni valider ni payer son propre salaire, ni le bulletin d\'un employé dont il a fixé le salaire depuis moins de 60 jours.','Chef de chantier':'Projets et tâches de ses chantiers, rapports et photos, stocks de chantier, sécurité, matériel. Aucune comptabilité.','Ouvrier':'Ses tâches, rapport du jour et photos. Aucune donnée financière.','Avocat':'Contrats et juridique (avec le code du coffre). Ne peut ni saisir en comptabilité, ni payer, ni voir la paie.'};
 /* ---------- Historique des consultations ---------- */
 const SENS={contrats:'Contrats',gouvernance:'Gouvernance',juridique:'Juridique',paie:'Paie',etats:'États financiers',direction:'Direction'},VUES_T={};
 function logVue(v){if(!SENS[v]||SEEDING||!D||!meU())return;if(VUES_T[v]&&Date.now()-VUES_T[v]<3600e3)return;VUES_T[v]=Date.now();
@@ -5128,6 +5129,7 @@ function srvPanel(){
 /* ============ ÉVÉNEMENTS ============ */
 const ask=m=>window.confirm(m);
 let busy=false;
+const masked=fn=>()=>{MASKM=NOFIN.includes(role());try{return fn()}finally{MASKM=false}};
 async function run(fn){if(busy)return;busy=true;try{await fn()}catch(x){toast(x.message||'Erreur');console.warn(x)}finally{busy=false}}
 document.addEventListener('click',ev=>{
   const g=ev.target.closest('[data-go]');
@@ -5273,9 +5275,9 @@ document.addEventListener('click',ev=>{
   };
   if(!A[a])return;
   if(a==='syncNow'){if(SYNC.busy){toast('Synchronisation déjà en cours');return}render();Promise.resolve().then(A[a]).catch(x=>{toast(x.message||'Erreur');render()});return}
-  if(busy&&(SAFE_ACT.has(a)||/^(open|show|view|go|sub|tab|zoom|pv|matin|gs)/.test(a))){try{const r=A[a]();if(r&&r.catch)r.catch(x=>{toast(x.message||'Erreur');console.warn(x)})}catch(x){toast(x.message||'Erreur')}return}
+  if(busy&&(SAFE_ACT.has(a)||/^(open|show|view|go|sub|tab|zoom|pv|matin|gs)/.test(a))){try{const r=masked(A[a])();if(r&&r.catch)r.catch(x=>{toast(x.message||'Erreur');console.warn(x)})}catch(x){toast(x.message||'Erreur')}return}
   if(busy){toast(SYNC.busy?'Synchronisation en cours : réessayez dans un instant':'Opération en cours : patientez');return}
-  run(A[a]);
+  run(masked(A[a]));
 });
 const SAFE_ACT=new Set(['pempSel','perspVoir','themeSet','sub','close','lockNow','more','xlsx','installApp','openAide','matinBanX','notifAsk','photoView','pdoc']);
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&D)closeSheet()});
@@ -5360,7 +5362,7 @@ async function submitForm(f,F){switch(f.id){
         await commit('entries',e,'achat stock',e.lib);m.entryId=e.id}
       await commit('moves',m,'mouvement de stock',it.nom+' '+k+' '+q);closeSheet();render();toast('Mouvement enregistré');break}
     case 'fe':{const id=f.dataset.id;const e=id?JSON.parse(JSON.stringify(byId('emps',id))):{id:uid()};{const np=F.posteId&&byId('postes',F.posteId);if(np&&isHeadPoste(np)){const occ=posteHolders(np.id).filter(x=>x.id!==e.id);if(occ.length)throw new Error('« '+np.intitule+' » est déjà occupé par '+occ.map(x=>x.nom).join(', ')+'. Utilisez Organisation › Fiches de poste › Nommer pour le remplacer.')}if(F.uid){const o=live(D.emps).find(x=>x.uid===F.uid&&x.id!==e.id);if(o)throw new Error('Ce compte utilisateur est déjà relié à la fiche de '+o.nom)}if(np)F.poste=np.intitule.slice(0,80)}
-    Object.assign(e,{nom:F.nom.slice(0,120),poste:F.poste,tel:F.tel,base:r2(F.base),cur:F.cur,cnss:F.cnss,pac:Math.max(0,Math.round(+F.pac||0)),emb:F.emb||'',cgReport:Math.max(0,+F.cgReport||0),act:F.act,actif:!!F.actif,posteId:F.posteId||'',uid:F.uid||'',photo:/^data:image\/(jpeg|png);base64,/.test(F.photo||'')&&F.photo.length<120000?F.photo:''});empExtra(e,F,id);await commit('emps',e,id?'modification employé':'nouvel employé',e.nom);await empDocs(e);closeSheet();render();break}
+    Object.assign(e,{nom:F.nom.slice(0,120),poste:F.poste,tel:F.tel,base:r2(F.base),cur:F.cur,cnss:F.cnss,pac:Math.max(0,Math.round(+F.pac||0)),emb:F.emb||'',cgReport:Math.max(0,+F.cgReport||0),act:F.act,actif:!!F.actif,posteId:F.posteId||'',uid:F.uid||'',photo:/^data:image\/(jpeg|png);base64,/.test(F.photo||'')&&F.photo.length<120000?F.photo:''});{const o=id&&byId('emps',id);if(!o||+o.base!==+e.base||o.cur!==e.cur){e.baseBy=ME;e.baseAt=Date.now()}}empExtra(e,F,id);await commit('emps',e,id?'modification employé':'nouvel employé',e.nom);await empDocs(e);closeSheet();render();break}
     case 'fs':{const id=f.dataset.id;const s=id?JSON.parse(JSON.stringify(byId('slips',id))):{id:uid(),st:'B'};const emp=byId('emps',F.emp);Object.assign(s,{mois:F.mois,emp:F.emp,cur:emp?.cur||'USD',rate:RATE(),base:r2(F.base),primes:r2(F.primes),indem:r2(F.indem),ipr:r2(F.ipr),iprAuto:!!F.iprAuto,avance:r2(F.avance)});if(!id){const pr=pretsDue(F.emp);if(pr.total&&!(+F.avance)){s.avance=pr.total;s.prets=pr.map;setTimeout(()=>toast('Remboursement de prêt retenu : '+money(pr.total,s.cur)),1200)}}await commit('slips',s,'bulletin brouillon',emp?.nom||'');sub.mois=s.mois;closeSheet();render();slipForm(s.id);toast('Brouillon enregistré : validez-le pour le comptabiliser');break}
     case 'fps':{const s=JSON.parse(JSON.stringify(byId('slips',f.dataset.id)));if(TR(F.tr)[2]!==s.cur)throw new Error('Devise du compte différente du salaire');const net=slipCalc(s).net,nB=toBase(net,s.cur,s.rate),emp=byId('emps',s.emp)||{};
       const e={id:uid(),date:F.date,jr:TR(F.tr)[3],piece:'PAIE-'+s.mois,lib:'Paiement salaire — '+emp.nom,act:emp.act||'act5',src:{type:'paiepay',ref:s.id},st:'V',lines:[{c:'422',d:nB,k:0,t:''},{c:F.tr,d:0,k:nB,t:'',fx:{cur:s.cur,a:net}}]};
