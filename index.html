@@ -1077,7 +1077,7 @@ function render(){
   {const n=(meU()?.nom||'?').trim(),r=roleName(role());$('#who').innerHTML=`<span class="wav">${meAvatar(34)}</span><span class="wtx"><b>${esc(n)}</b><small>${esc(r)}</small></span><svg class="wch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>`;let al=0;try{al=programme().length}catch(e){}const bn=$('#bellN');if(bn){bn.hidden=!al;bn.textContent=al>9?'9+':al}hdTick()}
   setSttl();
   document.documentElement.style.setProperty('--ac',acFor());document.body.classList.toggle('nofin',NOFIN.includes(role()));logVue(view);if(!UPD_AFTER)updAfter();
-  const V={hub:hubView,accueil,saisir,factures,stocks,paie,etats,reglages,activites,projets,projet:projetView,commande:cmdView,direction,achats,materiel,organisation:orgView,terrain,hse:()=>rgView('hse'),sav:()=>rgView('sav'),archives:()=>rgView('arch'),devp:()=>rgView('devp'),ao:()=>rgView('ao'),risques:()=>rgView('risk'),assur:()=>rgView('assur'),comm,bplan:bpView,contrats:ctrView,gouvernance:gouvView,juridique:juriView,lot:lotView,plus:plusView};
+  const V={hub:hubView,ia:iaView,accueil,saisir,factures,stocks,paie,etats,reglages,activites,projets,projet:projetView,commande:cmdView,direction,achats,materiel,organisation:orgView,terrain,hse:()=>rgView('hse'),sav:()=>rgView('sav'),archives:()=>rgView('arch'),devp:()=>rgView('devp'),ao:()=>rgView('ao'),risques:()=>rgView('risk'),assur:()=>rgView('assur'),comm,bplan:bpView,contrats:ctrView,gouvernance:gouvView,juridique:juriView,lot:lotView,plus:plusView};
   $$('#nav > button[data-go]').forEach(b=>{b.hidden=!VOK(b.dataset.go)});
   MASKM=NOFIN.includes(role());try{$('#app').innerHTML=VOK(view)?pageWrap(view,(V[view]||accueil)()):`<h2>Accès réservé</h2><div class="card"><b>Cette rubrique ne fait pas partie de vos droits.</b><p class="small">Votre rôle : ${esc(roleName(role()))}. Si vous en avez besoin pour votre travail, demandez au gérant de modifier vos droits (Réglages › Utilisateurs).</p><div class="btns"><button class="pr" data-go="accueil">Revenir à l'accueil</button></div></div>`}finally{MASKM=false}syncLogo();
 }
@@ -1108,12 +1108,12 @@ setInterval(()=>{if(!document.hidden&&innerWidth>=1000)hdTick()},1000);
 const HUB={fin:['Finances',['saisir','factures','etats','bplan','assur']],rh:['Ressources Humaines',['organisation','paie','devp']],com:['Commerce & CRM',['factures','sav','ao']],ach:['Achats & Stocks',['achats','stocks','materiel']],jur:['Juridique & Conformité',['contrats','juridique','gouvernance','archives']],qse:['Qualité & QSE',['hse','risques','sav']],ops:['Projets & Chantiers',['projets','terrain','activites']]};
 const XMOD={saisir:['Saisie rapide','Recettes, dépenses, trésorerie'],factures:['Factures et devis','Devis, factures, avoirs, clients et fournisseurs'],activites:['Activités','Ferme, poulets, électricité, couture et peinture']};
 function modMeta(v){if(XMOD[v])return [v,'',...XMOD[v]];for(const [,l] of MODS)for(const m of l)if(m[0]===v)return m;return [v,'',v,'']}
-const XOK={saisir:()=>!NOFIN.includes(role()),factures:()=>!NOFIN.includes(role())&&(perm('valider')||perm('tiers')),activites:()=>true};
+const XOK={ia:()=>aiAllowed()||isGerant(),saisir:()=>!NOFIN.includes(role()),factures:()=>!NOFIN.includes(role())&&(perm('valider')||perm('tiers')),activites:()=>true};
 function hubView(){const h=HUB[sub.hub]||HUB.fin;const l=h[1].filter(v=>XOK[v]?XOK[v]():modOK(v));
   return `<div class="crumb" role="navigation"><a href="#" data-go="accueil">Accueil</a><span>›</span><b>${esc(h[0])}</b></div><h2>${esc(h[0])}</h2><div class="mods">${l.map(v=>{const m=modMeta(v);return `<button class="mod" style="--tc:${AC[v]||'#1565d8'}" data-go="${v}"><i>${ico(v)||ico({saisir:'pen',factures:'factures',activites:'folder'}[v]||'list')}</i><b>${esc(String(m[2]).replace(' 🔒',''))}</b><span>${esc(m[3])}</span></button>`}).join('')||'<p class="empty">Aucun module accessible avec votre rôle.</p>'}</div>`}
 const SIDE=[['accueil','home','Accueil'],['direction','etats','Tableau de bord'],['projets','projets','Projets & Chantiers'],['h:fin','wallet','Finances'],['h:rh','users','Ressources Humaines'],['h:com','factures','Commerce & CRM'],['h:ach','achats','Achats & Stocks'],['h:jur','juridique','Juridique & Conformité'],['h:qse','hse','Qualité & QSE'],['r:users','reglages','Informatique'],['assist','robot','Assistant MUPGLOBAL'],['archives','archives','Documents'],['etats','etats','Rapports'],['r:entreprise','reglages','Paramètres']];
 function sideOn(k){if(k==='accueil')return view==='accueil';if(k.startsWith('h:'))return view==='hub'?sub.hub===k.slice(2):k==='h:ops'?false:(HUB[k.slice(2)]||[,[]])[1].includes(view)&&!SIDE.some(x=>x[0]===view);if(k.startsWith('r:'))return view==='reglages'&&(sub.reg||'sync')===k.slice(2)||(k==='r:entreprise'&&view==='reglages'&&!['users'].includes(sub.reg||'sync'));if(k==='projets')return ['projets','projet','terrain','activites'].includes(view);return view===k}
-function goSide(k){if(k==='assist'){go('accueil');setTimeout(()=>{const a=$('#assist');if(a)a.scrollIntoView({behavior:'smooth',block:'center'});const i=$('#asq');if(i)i.focus({preventScroll:true})},150);return}if(k.startsWith('h:')){sub.hub=k.slice(2);go('hub');return}if(k.startsWith('r:')){sub.reg=k.slice(2);go('reglages');return}go(k)}
+function goSide(k){if(k==='assist'&&XOK.ia()){go('ia');return}if(k==='assist'){go('accueil');setTimeout(()=>{const a=$('#assist');if(a)a.scrollIntoView({behavior:'smooth',block:'center'});const i=$('#asq');if(i)i.focus({preventScroll:true})},150);return}if(k.startsWith('h:')){sub.hub=k.slice(2);go('hub');return}if(k.startsWith('r:')){sub.reg=k.slice(2);go('reglages');return}go(k)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-side]');if(b){e.preventDefault();goSide(b.dataset.side)}});
 const VALS=[['leaf','Innovation Technologique'],['handshake','Partenariats Stratégiques'],['trophy','Excellence Opérationnelle'],['globe','Développement Durable']];
 function spark(arr,col){if(!arr.length)return '';const mx=Math.max(...arr),mn=Math.min(...arr),w=78,h=30,pts=arr.map((v,i)=>`${(i*w/Math.max(1,arr.length-1)).toFixed(1)},${(h-3-(mx===mn?.5:(v-mn)/(mx-mn))*(h-6)).toFixed(1)}`).join(' ');return `<svg class="spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,${h} ${pts} ${w},${h}" fill="${col}" opacity=".12" stroke="none"/></svg>`}
@@ -1164,7 +1164,7 @@ function homePage(){const hs=heroSlides();
   return `<div class="hp">${narrow()?mobHome():''}${kpi5()}${carousel('hero',hs,'hhero')}
   <div class="hrow3">${homeProj()}${homeAssist()}${homePersp()}</div>
   <div class="hrow4">${homeVals()}${homeVision()}${homeInd()}</div></div>`}
-document.addEventListener('submit',e=>{if(e.target&&e.target.id==='fasq'){e.preventDefault();e.stopPropagation();sub.gsq=($('#asq')||{}).value||'';go('plus');setTimeout(()=>{const i=$('#gsq');if(i){i.value=sub.gsq;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}},80)}},true);
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='fasq'){e.preventDefault();e.stopPropagation();if(aiAllowed()){const q=(($('#asq')||{}).value||'').trim();if(q){AIS.ag='assistant';sub.iav='agents';go('ia');run(()=>aiSend(q))}else go('ia');return}sub.gsq=($('#asq')||{}).value||'';go('plus');setTimeout(()=>{const i=$('#gsq');if(i){i.value=sub.gsq;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}},80)}},true);
 /* ---------- Vitrine d'accueil : carrousel (projet phare, projets en cours, perspectives, vision) ---------- */
 /* actImg : voir module des pages */
 function projPhoto(p){const ids=jrRefs({t:'proj',id:p.id});const ph=live(D.photos).filter(x=>x.ref&&ids.has(x.ref.id)&&!x.pdf).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];return ph?ph.id:''}
@@ -1744,6 +1744,134 @@ function joinLinkForm(){const t=urlTok();return `<form id="fjl">${t?`<input type
   <label class="f">Choisissez votre PIN (6 chiffres ou plus)<input class="pin" type="password" name="pin" inputmode="numeric" minlength="6" required></label>
   <label class="f">Retapez votre PIN<input class="pin" type="password" name="pin2" inputmode="numeric" minlength="6" required></label>
   <div class="btns"><button class="pr" type="submit" style="flex:1">Rejoindre l'entreprise</button></div></form>`}
+/* ---------- Agents IA (Claude). La clé reste sur le serveur ; chaque rôle n'envoie que ce qu'il a le droit de voir. ---------- */
+const AI_AG={
+  assistant:{t:'Assistant',ic:'robot',d:'Questions sur l\'application et sur vos tâches du jour',ok:()=>true},
+  analyste:{t:'Analyste financier',ic:'etats',d:'Vos chiffres expliqués, rapport du mois',ok:()=>perm('etats')},
+  comptable:{t:'Agent comptable',ic:'wallet',d:'Photo d\'une facture ou d\'un reçu → dépense préparée',ok:()=>!NOFIN.includes(role())&&(isAdmin()||perm('valider')||role()==='Saisie')},
+  commercial:{t:'Agent commercial',ic:'users',d:'Lettres de relance, devis, réponses aux clients',ok:()=>!NOFIN.includes(role())&&(perm('tiers')||perm('valider'))},
+  terrain:{t:'Agent terrain',ic:'pin',d:'Résumé des rapports des chantiers et de la ferme',ok:()=>perm('suivi')||perm('projets')||isAdmin()}};
+const AIS={ag:'',h:{},busy:false,img:null,res:null,out:'',st:null};
+const aiOn=()=>!!(D&&D.settings.ai&&D.settings.ai.on);
+const aiAllowed=()=>!DEMO&&!!SRV()&&aiOn()&&(isGerant()||(D.settings.ai.roles||[]).includes(role()));
+const aiAgents=()=>Object.keys(AI_AG).filter(k=>AI_AG[k].ok());
+const plain=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/[  ]/g,' ');
+const mny=(n,c)=>plain(money(n,c));
+function mdLite(t){const L=esc(t).split('\n');let h='',ul=false;for(let l of L){l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');const m=l.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)/);
+  if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>';continue}if(ul){h+='</ul>';ul=false}
+  const hd=l.match(/^#{1,4}\s+(.*)/);h+=hd?'<h4 style="margin:10px 0 4px">'+hd[1]+'</h4>':(l.trim()?'<p style="margin:4px 0">'+l+'</p>':'')}return h+(ul?'</ul>':'')}
+async function aiCall(o){const S=SRV();if(!S)throw new Error('La synchronisation par serveur doit être active pour utiliser l\'IA');if(!navigator.onLine)throw new Error('Pas d\'internet : l\'IA a besoin d\'une connexion');
+  let r,j={};try{r=await fetch(S.url+'/functions/v1/mgc-ai',{method:'POST',headers:{apikey:S.key,Authorization:'Bearer '+S.key,'content-type':'application/json','x-mgc-read':await readTok()},body:JSON.stringify(o)})}catch(e){throw new Error('Serveur IA injoignable : vérifiez internet')}
+  try{j=await r.json()}catch(e){}
+  if(!r.ok||j.error){const M={cle_absente:'La clé de l\'IA n\'est pas encore installée sur le serveur : le gérant doit suivre Assistant IA › Réglages.',plafond:'Plafond mensuel de l\'IA atteint ('+(j.cap||'')+' $) : le gérant peut le relever.',non_autorise:'Cet appareil n\'est pas reconnu par le serveur : synchronisez d\'abord (Réglages › Synchronisation).',trop_gros:'Document trop volumineux.',ia:'L\'IA n\'a pas pu répondre : '+(j.detail||'')};throw new Error(M[j.error]||('Erreur de l\'IA ('+(j.error||r.status)+')'))}
+  return j}
+async function aiAsk(ag,system,messages,mode,max){AIS.busy=true;render();try{const j=await aiCall({mode:mode||'rapide',system,messages,max_tokens:max||1500});
+  audit('assistant IA','users',ME,AI_AG[ag].t+' · '+j.cost.toFixed(4)+' $').catch(()=>{});return j.text}finally{AIS.busy=false}}
+/* --- contexte transmis à l'IA, selon les droits --- */
+const AI_RULES='Tu travailles pour MupGlobal SARL. Réponds toujours en français simple, clair et court, adapté à un lecteur pressé sur téléphone. Appuie-toi uniquement sur les données fournies ; si une information manque, dis-le au lieu de l\'inventer. N\'invente jamais de chiffres. Tu proposes, un humain décide : tu ne peux rien enregistrer toi-même.';
+function ctxBase(){const u=meU()||{};return `Entreprise : ${D.settings.nom||'MupGlobal SARL'}, Lubumbashi (RDC). Comptabilité SYSCOHADA, devise de base ${BASE()}, taux du jour ${RATE()} FC pour 1 $.
+Activités : ${live(D.acts).map(a=>a.nom).join(', ')||'—'}.
+Utilisateur : ${u.nom||''} (rôle ${roleName(u.role)}). Date du jour : ${dfr(today())}.`}
+function ctxFin(){if(!perm('etats'))return '';const t=today(),y=t.slice(0,4),m0=t.slice(0,8)+'01',L=['DONNÉES FINANCIÈRES (comptabilité validée) :'];
+  const mk=(a,b)=>{const k=perKpi(a,b);return `chiffre d'affaires (70) ${mny(caK(a,b))} ; produits ${mny(k.p)} ; charges ${mny(k.c)} ; résultat ${mny(k.r)}`};
+  L.push('- Mois en cours (au '+dfr(t)+') : '+mk(m0,t));L.push('- Année '+y+' à ce jour : '+mk(y+'-01-01',t));
+  for(const [a,b] of m6().slice(0,5))L.push('- '+a.slice(0,7)+' : '+mk(a,b));
+  const fx=tresoFx();L.push('Trésorerie : '+TRESO.map(([c,l,cur])=>l+' '+mny(fx[c]||0,cur)).join(' ; ')+' ; total '+mny(tresoTot()));
+  const yb=perBal(y+'-01-01',t),ch=Object.keys(yb).filter(c=>c.startsWith('6')).map(c=>[c,r2(yb[c].d-yb[c].k)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  if(ch.length)L.push('Principales charges de l\'année : '+ch.map(([c,v])=>c+' '+accLib(c)+' '+mny(v)).join(' ; '));
+  for(const a of live(D.acts)){const k=perKpi(y+'-01-01',t,a.id);if(k.p||k.c)L.push('Activité '+a.nom+' (année) : produits '+mny(k.p)+', charges '+mny(k.c)+', résultat '+mny(k.r))}
+  const due=live(D.docs).filter(d=>d.type==='F'&&d.st!=='B'&&docDue(d)>0.01).sort((a,b)=>(a.ech||a.date).localeCompare(b.ech||b.date)).slice(0,15);
+  if(due.length)L.push('Factures clients non soldées : '+due.map(d=>`${d.num||''} ${tiersNom(d.client)} reste ${mny(docDue(d),d.cur)} échéance ${dfr(d.ech||d.date)}${(d.ech||d.date)<t?' (EN RETARD)':''}`).join(' ; '));
+  const all=perBal('1900-01-01',t);L.push('Dettes fournisseurs (40) : '+mny(solde(all,['40'],'C'))+' ; créances clients (41) : '+mny(solde(all,['41'],'D')));
+  try{const al=alertes();if(al.length)L.push('Alertes de l\'application : '+al.map(a=>plain(a[1])).join(' ; '))}catch(e){}
+  return L.join('\n')}
+function ctxTerrain(days,ref){const t=today(),from=addDays(t,-(+days||7)),L=[`RAPPORTS DU ${dfr(from)} AU ${dfr(t)}${ref?' — '+ref.nom:''} :`];
+  const match=r=>!ref||(r.ref&&r.ref.id===ref.id)||r.projet===ref.id||r.proj===ref.id||r.act===ref.id;
+  const J=live(D.journ).filter(j=>j.date>=from&&match(j)).sort((a,b)=>a.date.localeCompare(b.date)).slice(-60);
+  for(const j of J)L.push(`- ${dfr(j.date)} · ${refNom(j.ref)} · météo ${j.meteo||'—'} · effectif ${j.eff||'—'} · travaux : ${plain(j.trav).slice(0,400)}${j.pb?' · PROBLÈMES : '+plain(j.pb).slice(0,300):''}${j.bes?' · besoins : '+plain(j.bes).slice(0,200):''}${j.av!=null?' · avancement '+j.av+' %':''}`);
+  if(!J.length)L.push('- Aucun rapport journalier sur la période.');
+  const T=live(D.tasks).filter(x=>(+x.av||0)<100&&x.debut<=t&&(!ref||x.projet===ref.id)&&(perm('projets')?pOK(x.projet):x.resp===ME)).slice(0,40);
+  if(T.length)L.push('Tâches en cours : '+T.map(x=>`${x.nom} (${(byId('projects',x.projet)||{}).nom||''}) ${+x.av||0} %, fin prévue ${dfr(x.fin)}${x.fin<t?' EN RETARD':''}`).join(' ; '));
+  const H=live(D.hse||[]).filter(h=>(h.date||'')>=from).slice(0,20);if(H.length)L.push('Sécurité (HSE) : '+H.map(h=>`${dfr(h.date)} ${plain(h.titre||h.nom||h.lib||h.desc||'').slice(0,150)}`).join(' ; '));
+  return L.join('\n')}
+const AI_GUIDE=`Guide rapide de MupGlobal ERP (menus) : Accueil ; Saisir (recette, dépense, virement, écriture) ; Factures (devis, factures, avoirs, encaissements) ; Activités (ferme, poulets, pisciculture, électricité/solaire, couture, peinture) ; Projets et chantiers (tâches, planning, rapports journaliers avec photos) ; Achats et stocks ; Paie (employés, bulletins) ; Organisation (organigramme, postes, nominations) ; Rapports (états financiers SYSCOHADA) ; Réglages (Utilisateurs, invitations par QR code, Sécurité, Mes appareils, Synchronisation, Clôture). Le gérant valide ; la saisie crée des brouillons. Fin de contrat : Paie › Employés › Modifier. Ajouter un appareil : Réglages › Sécurité › Mes appareils.`;
+/* --- vue --- */
+function iaView(){const A=aiAgents();if(!AIS.ag||!A.includes(AIS.ag))AIS.ag=A[0]||'assistant';const ag=sub.iav||'agents';
+  const tabs=`<div class="tabs">${A.map(k=>`<button class="${ag==='agents'&&AIS.ag===k?'on':''}" data-act="aiAg" data-id="${k}">${ico(AI_AG[k].ic)} ${AI_AG[k].t}</button>`).join('')}${isGerant()?`<button class="${ag==='regl'?'on':''}" data-act="sub" data-k="iav" data-v="regl">${ico('lock')} Réglages</button>`:''}</div>`;
+  if(ag==='regl'&&isGerant())return `<h2>${ico('robot')} Agents IA</h2>${tabs}${aiSettings()}`;
+  if(!aiAllowed())return `<h2>${ico('robot')} Agents IA</h2>${tabs}<div class="card"><b>Les agents IA ne sont pas encore activés${aiOn()?' pour votre rôle':''}.</b><p class="small">${isGerant()?'Ouvrez l\'onglet Réglages pour installer la clé et activer les agents.':'Le gérant peut les activer pour votre rôle.'}</p></div>`;
+  const a=AI_AG[AIS.ag],busy=AIS.busy?`<p class="small"><span class="spin"></span> L'IA réfléchit… (quelques secondes)</p>`:'';
+  return `<h2>${ico('robot')} Agents IA</h2>${tabs}<p class="small muted">${esc(a.d)}. L'IA propose, vous décidez : rien n'est enregistré sans votre validation.</p>${({assistant:aiChat,analyste:aiChat,comptable:aiCompta,commercial:aiCom,terrain:aiTerr})[AIS.ag]()}${busy}`}
+function aiChat(){const ag=AIS.ag,H=AIS.h[ag]||[],sug=ag==='analyste'?['Comment va l\'entreprise ce mois-ci ?','Pourquoi ma caisse est-elle négative ?','Quelle activité est la plus rentable ?','Quels clients relancer en priorité ?']:['Que dois-je faire aujourd\'hui ?','Comment créer une facture ?','Comment ajouter mon ordinateur ?','Comment inviter un employé ?'];
+  return `<div class="card">${H.length?H.map(m=>`<div style="margin:8px 0;${m.role==='user'?'text-align:right':''}"><div style="display:inline-block;max-width:92%;text-align:left;padding:8px 12px;border-radius:12px;background:${m.role==='user'?'var(--pr,#1565d8);color:#fff':'var(--bg2,#f1f4f9)'}">${m.role==='user'?esc(m.content):mdLite(m.content)}</div></div>`).join(''):`<div class="btns">${sug.map(s=>`<button class="ghost" data-act="aiSug" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+  <form id="fai2" class="aform" style="margin-top:8px"><input name="q" placeholder="Posez votre question…" autocomplete="off" required ${AIS.busy?'disabled':''}><button class="pr" type="submit" ${AIS.busy?'disabled':''}>${ico('send')}</button></form>
+  <div class="btns">${ag==='analyste'?`<button data-act="aiReport" ${AIS.busy?'disabled':''}>${ico('etats')} Rapport du mois</button>`:''}${H.length?`<button class="ghost" data-act="aiClear">Nouvelle conversation</button><button class="ghost" data-act="copyTxt" data-v="${esc(H.filter(m=>m.role==='assistant').slice(-1).map(m=>m.content).join(''))}">Copier la dernière réponse</button>`:''}</div></div>`}
+async function aiSend(q){const ag=AIS.ag,H=AIS.h[ag]=(AIS.h[ag]||[]);H.push({role:'user',content:String(q).slice(0,2000)});
+  const sys=AI_RULES+(ag==='analyste'?' Tu es l\'analyste financier : explique les chiffres, compare aux mois précédents, signale les risques et propose 2 ou 3 actions concrètes.':' Tu es l\'assistant de l\'application : aide l\'utilisateur à s\'en servir et à organiser son travail.')+'\n\n'+ctxBase()+'\n\n'+(ag==='analyste'?ctxFin():AI_GUIDE+'\n\nProgramme du jour de l\'utilisateur : '+(programme().map(x=>plain(x.t)).join(' ; ')||'rien de prévu'));
+  try{const t=await aiAsk(ag,sys,H.slice(-12).map(m=>({role:m.role,content:m.content})),'rapide',1200);H.push({role:'assistant',content:t})}catch(e){H.pop();throw e}render()}
+async function aiReport(){const ag='analyste',H=AIS.h[ag]=(AIS.h[ag]||[]);const q='Rédige le rapport de gestion du mois en cours pour le gérant : synthèse, chiffre d\'affaires et résultat par rapport aux mois précédents, trésorerie, activités, clients en retard, points d\'attention et 3 recommandations.';
+  H.push({role:'user',content:'Rapport du mois'});try{const t=await aiAsk(ag,AI_RULES+' Tu es l\'analyste financier et tu rédiges un rapport structuré avec des titres courts.\n\n'+ctxBase()+'\n\n'+ctxFin(),[{role:'user',content:q}],'precis',2500);H.push({role:'assistant',content:t})}catch(e){H.pop();throw e}render()}
+/* agent comptable : photo de pièce */
+function aiCompta(){const r=AIS.res;return `<div class="card"><label class="bt pr">${ico('camera')} Photographier ou choisir une facture / un reçu<input type="file" id="aiimg" accept="image/*" capture="environment" hidden></label>
+  ${AIS.img?`<div style="margin:10px 0"><img src="${AIS.img}" alt="" style="max-width:100%;max-height:260px;border-radius:10px"></div><div class="btns"><button class="pr" data-act="aiScan" ${AIS.busy?'disabled':''}>Analyser la pièce</button><button class="ghost" data-act="aiImgClear">Changer de photo</button></div>`:'<p class="small muted">Prenez la pièce bien à plat, en entier, avec une bonne lumière.</p>'}
+  ${r?`<h3>Ce que l'IA a lu</h3><table class="stack"><tbody>${[['Date',r.date?dfr(r.date):'—'],['Fournisseur',r.fournisseur],['Description',r.description],['Montant TTC',r.montant?mny(r.montant,r.devise==='USD'?'USD':'CDF'):'—'],['TVA',r.tva?mny(r.tva,r.devise==='USD'?'USD':'CDF'):'—'],['N° de pièce',r.numero],['Compte proposé',r.compte?r.compte+' '+accLib(r.compte):'—'],['Paiement',r.paiement],['Remarque',r.remarque]].map(([k,v])=>`<tr><td>${k}</td><td><b>${esc(v||'—')}</b></td></tr>`).join('')}</tbody></table>
+  <p class="small">Vérifiez chaque valeur avant d'enregistrer.</p><div class="btns"><button class="pr" data-act="aiDep">Préparer la dépense</button></div>`:''}</div>`}
+function shrinkImg(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1568,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.85))};im.onerror=()=>ko(new Error('Image illisible'));im.src=u})}
+function depAccounts(){const d=document.createElement('div');d.innerHTML=`<select>${optAcc(QUICK.depense.acc,QUICK.depense.def)}</select>`;return [...d.querySelectorAll('option')].filter(o=>o.value).map(o=>o.value+' '+o.textContent.replace(/^\s*\d+\s*[—–-]?\s*/,'').slice(0,60))}
+async function aiScan(){if(!AIS.img)throw new Error('Choisissez d\'abord une photo');const acc=depAccounts();
+  const q=`Lis cette pièce justificative (facture, reçu ou ticket) et réponds UNIQUEMENT par un objet JSON, sans texte autour, avec les clés : "date" (AAAA-MM-JJ), "fournisseur", "description" (courte, en français, ex. "Achat de 10 sacs d'aliments poulets"), "montant" (total TTC à payer, nombre), "tva" (nombre ou 0), "devise" ("CDF" ou "USD" ; FC = CDF), "numero" (n° de facture ou de reçu), "paiement" ("caisse", "banque", "mobile money" ou "à crédit"), "compte" (le code le plus adapté dans la liste ci-dessous), "remarque" (doute, illisible, ou vide). Si une valeur est illisible, mets null.\nComptes de charges possibles :\n${acc.join('\n')}`;
+  AIS.busy=true;render();let t;try{const j=await aiCall({mode:'precis',max_tokens:800,system:AI_RULES+' Tu es l\'agent comptable : tu lis des pièces justificatives congolaises (francs congolais FC/CDF et dollars USD).',messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:AIS.img.split(',')[1]}},{type:'text',text:q}]}]});t=j.text;audit('assistant IA','users',ME,'Agent comptable · '+j.cost.toFixed(4)+' $').catch(()=>{})}finally{AIS.busy=false}
+  const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('L\'IA n\'a pas pu lire la pièce : reprenez une photo plus nette');let r;try{r=JSON.parse(m[0])}catch(e){throw new Error('Réponse illisible : réessayez')}
+  if(r.compte&&!acc.some(a=>a.startsWith(String(r.compte)+' ')))r.remarque=(r.remarque?r.remarque+' · ':'')+'compte '+r.compte+' absent de votre plan : choisissez-le';
+  AIS.res=r;render()}
+function aiDep(){const r=AIS.res||{};quickForm('depense');const f=$('#fq');if(!f)return;const set=(n,v)=>{const e=f.querySelector(`[name="${n}"]`);if(e&&v!=null&&v!=='')e.value=v};
+  if(/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))set('date',r.date);const cur=r.devise==='USD'?'USD':'CDF';set('cur',cur);try{$('#qcur').dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}
+  if(+r.montant>0)set('mt',r.montant);set('lib',[r.description,r.fournisseur].filter(Boolean).join(' — ').slice(0,200));set('piece',String(r.numero||'').slice(0,60));
+  const a=f.querySelector('[name=acc]');if(a&&r.compte&&[...a.options].some(o=>o.value===String(r.compte)))a.value=String(r.compte);
+  const tr=f.querySelector('[name=tr]');if(tr){const want=/banque/i.test(r.paiement||'')?'52':/mobile/i.test(r.paiement||'')?'55':'57';const o=[...tr.options].find(o=>o.value.startsWith(want)&&(o.textContent.includes(cur)||o.textContent.includes(cur==='USD'?'$':'FC')))||[...tr.options].find(o=>o.value.startsWith(want));if(o)tr.value=o.value}
+  if(+r.tva>0){const c=f.querySelector('[name=tva]');if(c)c.checked=true}
+  if(/crédit/i.test(r.paiement||''))toast('Pièce « à crédit » : préférez un achat fournisseur à crédit si elle n\'est pas encore payée')}
+/* agent commercial */
+function aiCom(){const t=today(),due=live(D.docs).filter(d=>d.type==='F'&&d.st!=='B'&&docDue(d)>0.01),cl=[...new Set(due.map(d=>d.client))];const k=sub.aic||'relance';
+  return `<div class="card"><div class="tabs">${[['relance','Lettre de relance'],['devis','Proposition / devis'],['reponse','Répondre à un client']].map(([v,l])=>`<button class="${k===v?'on':''}" data-act="sub" data-k="aic" data-v="${v}">${l}</button>`).join('')}</div>
+  <form id="faic" data-k="${k}">${k==='relance'?(cl.length?`<label class="f">Client<select name="cl">${cl.map(c=>`<option value="${esc(c)}">${esc(tiersNom(c))} — ${due.filter(d=>d.client===c).length} facture(s)</option>`).join('')}</select></label><label class="f">Ton<select name="ton"><option>Courtois</option><option>Ferme</option><option>Dernier rappel avant contentieux</option></select></label>`:'<p class="empty">Aucune facture client non soldée.</p>')
+  :k==='devis'?`<label class="f">Décrivez le besoin du client (produits, quantités, prix si vous les avez)<textarea name="txt" rows="4" maxlength="3000" required placeholder="Ex. : kit solaire 3 kW pour une maison à Lubumbashi, 6 panneaux 550 W, batterie lithium 5 kWh, onduleur hybride, pose comprise…"></textarea></label><label class="f">Client (facultatif)<input name="cli" maxlength="120"></label>`
+  :`<label class="f">Message reçu du client<textarea name="txt" rows="4" maxlength="3000" required></textarea></label><label class="f">Ce que vous voulez répondre (facultatif)<input name="intent" maxlength="300" placeholder="Ex. : accepter avec 5 % de remise, livraison lundi"></label>`}
+  ${k!=='relance'||cl.length?`<div class="btns"><button class="pr" type="submit" ${AIS.busy?'disabled':''}>Rédiger</button></div>`:''}</form>
+  ${AIS.out&&AIS.outk===k?`<h3>Proposition de l'IA</h3><div class="card" style="background:var(--bg2,#f6f8fb)">${mdLite(AIS.out)}</div><div class="btns"><button data-act="copyTxt" data-v="${esc(AIS.out)}">Copier</button><a class="bt" href="https://wa.me/?text=${encodeURIComponent(AIS.out.slice(0,3500))}" target="_blank" rel="noopener">Envoyer par WhatsApp</a></div>`:''}</div>`}
+async function aiComSubmit(k,F){const sig=`${(meU()||{}).nom}, ${roleName(role())}, ${D.settings.nom||'MupGlobal SARL'}`;let sys=AI_RULES+' Tu es l\'agent commercial : tu rédiges des messages professionnels, courtois et prêts à envoyer, au nom de '+sig+'.\n\n'+ctxBase(),q;
+  if(k==='relance'){const ds=live(D.docs).filter(d=>d.type==='F'&&d.st!=='B'&&d.client===F.cl&&docDue(d)>0.01);
+    q=`Rédige une lettre de relance (ton : ${F.ton}) au client ${tiersNom(F.cl)} pour les factures suivantes :\n${ds.map(d=>`- Facture ${d.num||''} du ${dfr(d.date)}, échéance ${dfr(d.ech||d.date)}, reste dû ${mny(docDue(d),d.cur)}`).join('\n')}\nTotal dû : ${mny(ds.reduce((s,d)=>s+toBase(docDue(d),d.cur||BASE()),0))}. Propose un règlement par virement, mobile money ou en caisse.`}
+  else if(k==='devis')q=`Prépare une proposition commerciale (devis) claire pour ${F.cli||'le client'} : besoin décrit ci-dessous. Présente les lignes (désignation, quantité, prix unitaire, total) ; si un prix n'est pas donné, écris « à compléter » au lieu de l'inventer. Ajoute conditions (validité 15 jours, acompte, délai) et une courte présentation de MupGlobal.\nBesoin : ${F.txt}`;
+  else q=`Voici le message d'un client :\n"""${F.txt}"""\nRédige une réponse courte et professionnelle${F.intent?' qui dit en substance : '+F.intent:''}.`;
+  AIS.out=await aiAsk('commercial',sys,[{role:'user',content:q}],k==='devis'?'precis':'rapide',1500);AIS.outk=k;render()}
+/* agent terrain */
+function aiTerr(){const P=live(D.projects).filter(p=>pOK(p.id)),A=live(D.acts);
+  return `<div class="card"><form id="fait"><div class="row2"><label class="f">Période<select name="days"><option value="1">Hier et aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="30">30 derniers jours</option></select></label>
+  <label class="f">Chantier ou activité<select name="ref"><option value="">Tout</option>${P.map(p=>`<option value="p:${esc(p.id)}">${esc(p.nom)}</option>`).join('')}${A.map(a=>`<option value="a:${esc(a.id)}">${esc(a.nom)}</option>`).join('')}</select></label></div>
+  <div class="btns"><button class="pr" type="submit" ${AIS.busy?'disabled':''}>Résumer et signaler les problèmes</button></div></form>
+  ${AIS.out&&AIS.outk==='terrain'?`<h3>Synthèse</h3><div class="card" style="background:var(--bg2,#f6f8fb)">${mdLite(AIS.out)}</div><div class="btns"><button data-act="copyTxt" data-v="${esc(AIS.out)}">Copier</button><a class="bt" href="https://wa.me/?text=${encodeURIComponent(AIS.out.slice(0,3500))}" target="_blank" rel="noopener">Envoyer par WhatsApp</a></div>`:''}</div>`}
+async function aiTerrSubmit(F){const v=String(F.ref||''),ref=v.startsWith('p:')?byId('projects',v.slice(2)):v.startsWith('a:')?byId('acts',v.slice(2)):null;
+  AIS.out=await aiAsk('terrain',AI_RULES+' Tu es l\'agent terrain : tu résumes les rapports des chantiers et de la ferme pour le responsable. Structure : 1) avancement, 2) problèmes et risques (sécurité en premier), 3) besoins en matériel, 4) actions à faire demain.\n\n'+ctxBase(),[{role:'user',content:ctxTerrain(F.days,ref)}],'rapide',1500);AIS.outk='terrain';render()}
+/* réglages (gérant) */
+function aiSettings(){if(!AIS.st&&!AIS.stT&&SRV()){AIS.stT=1;setTimeout(aiState,50)}const s=D.settings.ai||{},st=AIS.st,R=[...Object.keys(BUILTIN),...live(D.roles||[]).map(r=>r.id)].filter(r=>r!=='Gérant');
+  return `<div class="card"><h3>État</h3><div id="aist">${!SRV()?'<p class="neg">La synchronisation par serveur doit être active (Réglages › Synchronisation).</p>':st?`<p>Clé de l'IA : ${st.cle?'<span class="tag g">installée</span>':'<span class="tag r">à installer</span>'} · Dépense de ${esc(st.month)} : <b>${(+st.cost).toFixed(2)} $</b> sur un plafond de <b>${esc(st.cap)} $</b> (${st.calls} demandes)</p>`:'<p class="small muted">Vérification…</p>'}</div><div class="btns"><button class="ghost" data-act="aiState">Vérifier</button></div></div>
+  <div class="card"><h3>Installer la clé (une seule fois)</h3><ol class="small" style="padding-left:18px">
+  <li>Sur <b>console.anthropic.com</b> : créez un compte, puis <i>Billing</i> → ajoutez un crédit (par exemple 10 $). Dans <i>Limits</i>, fixez un plafond de dépense mensuel.</li>
+  <li><i>API keys</i> → <b>Create key</b>, nommez-la « MupGlobal ERP », puis copiez la clé (elle commence par sk-ant-). Ne l'envoyez à personne, même pas par WhatsApp.</li>
+  <li>Ouvrez <b>supabase.com/dashboard/project/lvordrmfdfcadbpczesx/functions/secrets</b> (Edge Functions → Secrets) → <b>Add new secret</b> : nom <b>ANTHROPIC_API_KEY</b>, valeur : collez la clé → <b>Save</b>.</li>
+  <li>Facultatif : un second secret <b>AI_CAP_USD</b> (par exemple 20) fixe le plafond mensuel côté serveur. Sans lui, le plafond est de 20 $.</li>
+  <li>Revenez ici et touchez « Vérifier » : la clé doit apparaître « installée ».</li></ol>
+  <p class="small muted">Coût indicatif : quelques millièmes de dollar par question avec le modèle rapide ; environ un centime pour une photo de facture ou un rapport détaillé.</p></div>
+  <form id="fai" class="card"><h3>Activer les agents</h3><label class="chk"><input type="checkbox" name="on" ${s.on?'checked':''}> Agents IA activés</label>
+  <p class="small">Rôles autorisés (le gérant l'est toujours). Chaque agent n'apparaît que si le rôle a les droits correspondants : l'analyste demande l'accès aux états financiers, le comptable l'accès aux saisies, etc.</p>
+  ${R.map(r=>`<label class="chk"><input type="checkbox" name="r_${esc(r)}" ${(s.roles||[]).includes(r)?'checked':''}> ${esc(roleName(r))}</label>`).join('')}
+  <p class="small muted">Ce qui part vers l'IA : seulement les données que le rôle voit déjà, jamais les salaires individuels, le coffre ni les codes. Le contenu est traité par Anthropic (Claude) et n'est pas utilisé pour entraîner ses modèles.</p>
+  <div class="btns"><button class="pr" type="submit">Enregistrer</button></div></form>`}
+async function aiState(){try{AIS.st=await aiCall({op:'etat'})}catch(e){AIS.st=null;toast(e.message)}if(view==='ia')render()}
+async function aiSaveSettings(F){if(!isGerant())throw new Error('Réservé au gérant');const s=JSON.parse(JSON.stringify(D.settings));const roles=Object.keys(F).filter(k=>k.startsWith('r_')&&F[k]).map(k=>k.slice(2));
+  s.ai={on:!!F.on,roles};await commitSettings(s,'agents IA',(F.on?'activés':'désactivés')+(roles.length?' · '+roles.map(roleName).join(', '):''));render();toast('Réglages des agents IA enregistrés')}
+
 let JOIN=null;
 async function joinStart(text){JOIN={text};openSheet(`<h2>Rejoindre l'entreprise</h2><form id="fjoin">
   <label class="f">Code entreprise<input type="password" name="pass" required autocomplete="off"></label>
@@ -3660,7 +3788,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612021306',APP_NEWS=[["Invitation par QR code : la personne scanne, tape un code à 6 chiffres et choisit son PIN — plus de fichier ni de code entreprise", "reglages", {"reg": "users"}, ""], ["Ajouter un de mes appareils : même QR code, ou code d'invitation à taper sur un ordinateur", "reglages", {"reg": "securite"}, ""]];
+const APP_BUILD='202612021539',APP_NEWS=[["Agents IA : assistant, analyste financier, agent comptable (photo de facture), agent commercial et agent terrain", "ia", {}, ""], ["Le gérant installe la clé et choisit les rôles autorisés : Assistant MUPGLOBAL › Réglages", "ia", {"iav": "regl"}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -5382,7 +5510,7 @@ document.addEventListener('click',ev=>{
     jvOk:()=>jvSet(id,'Validé').catch(e=>toast(e.message)),jvKo:()=>jvSet(id,'À reprendre').catch(e=>toast(e.message)),empFiche:()=>empFiche(id),
     vaultNew:async()=>{const a=window.prompt('Choisissez le code du coffre confidentiel (8 caractères au moins). Il n\'est jamais enregistré : sans lui, les données du coffre sont illisibles.');if(!a)return;const b2=window.prompt('Retapez le code du coffre');if(a!==b2)return toast('Les deux codes diffèrent');await vaultSet(a);render();toast('Coffre créé : donnez ce code uniquement aux personnes autorisées')},
     vdel:async()=>{if(!ask('Supprimer définitivement cet élément ?'))return;await vcommit(k,{...(VC[k][id]),del:true},'suppression',k);closeSheet();render()},
-    finActivate:()=>finActivate(),myDevAdd:()=>myDevAdd(),invLink:()=>invLink(id),copyTxt:async()=>{const v=b.dataset.v;try{await navigator.clipboard.writeText(v);toast('Lien copié')}catch(e){window.prompt('Copiez le lien :',v)}},leaveDev:()=>leaveDevice(),empEnd:()=>empEndForm(id),finKeyFile:()=>finKeyFile(id),
+    finActivate:()=>finActivate(),aiAg:()=>{AIS.ag=id;AIS.out='';sub.iav='agents';render()},aiSug:()=>aiSend(b.dataset.v),aiReport:()=>aiReport(),aiClear:()=>{AIS.h[AIS.ag]=[];render()},aiScan:()=>aiScan(),aiImgClear:()=>{AIS.img=null;AIS.res=null;render()},aiDep:()=>aiDep(),aiState:()=>aiState(),myDevAdd:()=>myDevAdd(),invLink:()=>invLink(id),copyTxt:async()=>{const v=b.dataset.v;try{await navigator.clipboard.writeText(v);toast('Lien copié')}catch(e){window.prompt('Copiez le lien :',v)}},leaveDev:()=>leaveDevice(),empEnd:()=>empEndForm(id),finKeyFile:()=>finKeyFile(id),
     posteNom:async()=>{const eid=($('#pnomEmp')||{}).value;if(!eid)throw new Error('Choisissez un employé');const e=JSON.parse(JSON.stringify(byId('emps',eid))),p=byId('postes',id),old=e.posteId&&byId('postes',e.posteId);if(old&&!ask(e.nom+' occupe actuellement le poste « '+old.intitule+' ». Le nommer plutôt à « '+p.intitule+' » ?'))return;
   const occ=posteHolders(id).filter(x=>x.id!==eid);if(isHeadPoste(p)&&occ.length){if(!ask('« '+p.intitule+' » est un poste à titulaire unique, occupé par '+occ.map(x=>x.nom).join(', ')+'. Nommer '+e.nom+' à sa place ? '+(occ.length>1?'Ils seront retirés':'Il ou elle sera retiré(e)')+' de ce poste et restera dans le personnel.'))return;for(const o of occ){const x=JSON.parse(JSON.stringify(o));x.posteId='';await commit('emps',x,'retrait du poste',x.nom+' (remplacé(e) par '+e.nom+')')}}
   e.posteId=id;e.poste=p.intitule.slice(0,80);await commit('emps',e,'nomination',e.nom+' → '+p.intitule);
@@ -5478,6 +5606,7 @@ document.addEventListener('change',e=>{
   if(t.id==='bpimp'&&t.files[0]){const fl=t.files[0];t.value='';fl.arrayBuffer().then(buf=>run(async()=>{toast('Lecture et vérification du fichier…');await bpImport(buf,fl.name)}));}
   if(t.id==='bkt'&&t.files[0]){const nm=t.files[0].name,r=new FileReader();r.onload=()=>run(async()=>{const {p}=await unpackFile(r.result,LOC.pass);await showCheck({...p,D:await openD(p)},'Fichier '+nm)});r.readAsText(t.files[0]);t.value=''}
   if(t.id==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>run(()=>importSync(r.result));r.readAsText(t.files[0])}
+  if(t.id==='aiimg'&&t.files[0]){const fl=t.files[0];run(async()=>{AIS.img=await shrinkImg(fl);AIS.res=null;render()});t.value=''}
   if(t.id==='fkf'&&t.files[0]){const r=new FileReader();r.onload=()=>run(()=>finKeyImport(r.result));r.readAsText(t.files[0]);t.value=''}
   if(t.id==='joinFile'&&t.files[0]){const r=new FileReader();r.onload=()=>run(()=>joinStart(r.result));r.readAsText(t.files[0])}
 });
@@ -5496,6 +5625,10 @@ async function submitForm(f,F){switch(f.id){
     case 'flogin':{const btn=f.querySelector('button');btn.disabled=true;btn.textContent='Vérification…';try{await unlock(F.u,F.pin);render()}finally{if(btn.isConnected){btn.disabled=false;btn.textContent='Déverrouiller'}}break}
     case 'fjoin':await joinFinish(F);break;
     case 'fjl':await joinLink(F);break;
+    case 'fai2':await aiSend(F.q);break;
+    case 'faic':await aiComSubmit(f.dataset.k,F);break;
+    case 'fait':await aiTerrSubmit(F);break;
+    case 'fai':await aiSaveSettings(F);break;
     case 'fpin':{if(F.pin!==F.pin2)throw new Error('Les deux PIN sont différents');await setPin(F.pin,F.old);closeSheet();toast('PIN modifié');render();break}
     case 'fq':{const {lines,jr}=buildQuick(f.dataset.k,{...F,tva:!!F.tva});const st=isAdmin()?'V':'B';
       await commit('entries',{id:uid(),date:F.date,jr,piece:(F.piece||'').slice(0,60),lib:F.lib.slice(0,200),act:F.act,lines,src:{type:'quick',k:f.dataset.k},st},st==='V'?'saisie validée':'brouillon',F.lib);
