@@ -1533,7 +1533,7 @@ async function unlock(id,pin){
   PRIV=await crypto.subtle.importKey('jwk',JSON.parse(dec.decode(PJB)),ECP,false,['sign']);KID=h.kid;
   const v=JSON.parse(dec.decode(await aesD(DEK,HDR.data)));D=v.D;LOC=v.LOC;for(const c of COLL)D[c]=D[c]||[];ME=id;h.fails=0;h.until=0;VER++;
   SESSION_RAW=raw;SESSION_PJ=JSON.parse(dec.decode(PJB));
-  const u=meU();if(!u||u.del||u.actif===false){lockNow();throw new Error('Cet utilisateur a été retiré par le gérant')}
+  const u=meU();if(!u||u.del||u.actif===false||revokedMe()){wipeDevice();throw new Error('Cet utilisateur a été retiré par le gérant')}
   UI.lastUser=id;saveUI();finPurge();await audit('connexion','users',id,u.nom);if(finOn()&&LOC.fk)annuAll().catch(e=>console.warn('annu',e));if(perm('valider',u))await pcgFix().catch(e=>console.warn('pcgFix',e));
   if(SRV())setTimeout(()=>pull().then(()=>push()).catch(e=>{SYNC.err=e.message}),500);
   if(h.must){render();changePinForm(true);return}
@@ -1641,7 +1641,7 @@ async function exportSync(){
 }
 async function importSync(text){
   const {p}=await unpackFile(text,LOC.pass);
-  const rep=await merge(await openD(p),false);finPurge();
+  const rep=await merge(await openD(p),false);finPurge();if(revokedMe()){wipeDevice();return}
   await audit('import','*','*',`de ${p.from||'?'} : ${rep.acc} acceptés, ${rep.rej.length} refusés`);
   render();showReport(rep,p.from);
 }
@@ -1715,6 +1715,7 @@ function alertes(){
   for(const [c,l] of TRESO.filter(t=>t[3]!=='CA')){if(!posted().some(e=>e.lines.some(x=>x.c===c)))continue;const last=live(D.recs).filter(r=>r.compte===c).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!last||last.date<addDays(t,-35))a.push(['o',`${l} : aucun rapprochement bancaire depuis ${last?dfr(last.date):'le début'}`,'etats'])}
   if(t.slice(5,7)==='12'&&live(D.assets).some(x=>x.st==='V'&&+x.duree>0)&&!posted().some(e=>e.src?.type==='dotation'&&e.src.ref==t.slice(0,4)&&!isReversed(e.id)))a.push(['o','Dotations aux amortissements '+t.slice(0,4)+' à générer','stocks']);
   if(SRV()&&SYNC.err)a.push(['r','Synchronisation serveur en erreur : '+esc(SYNC.err),'reglages']);
+  if(isGerant())for(const e of live(D.emps).filter(x=>x.actif===false&&x.sortie)){const u=empUser(e);if(u&&!userBlocked(u)&&u.id!==ME)a.push(['r',`${esc(e.nom)} a quitté l'entreprise le ${dfr(e.sortie)} mais son accès à l'application est encore actif`,'reglages'])}
   if(finOn()&&!(LOC&&LOC.fk)&&!NOFIN.includes(role()))a.push(['r','Données financières protégées : importez votre fichier de clé (Réglages › Sécurité). Vos saisies financières ne sont pas envoyées en attendant.','reglages']);
   for(const b of live(D.bandes).filter(b=>b.statut!=='Clôturée')){const s=bandeStats(b);if(s.lastM&&s.init&&s.lastM[1]/s.init>0.01&&s.lastM[0]>=addDays(t,-2))a.push(['r',`${esc(b.nom)} : mortalité de ${fmtQ(s.lastM[1])} sujets le ${dfr(s.lastM[0])} (plus de 1 %)`,'activites']);if(s.age>(+b.duree||42)+7)a.push(['o',`${esc(b.nom)} a ${s.age} jours : au-delà de la durée prévue`,'activites'])}
   {const myLate=live(D.tasks).filter(x=>x.resp===ME&&(+x.av||0)<100&&x.fin<t);if(myLate.length)a.push(['r',`${myLate.length} tâche(s) qui vous sont attribuées sont en retard`,'projets'])}
@@ -2091,9 +2092,35 @@ function empForm(id){
   <label class="f">Compte utilisateur de l'application<select name="uid"><option value="">—</option>${live(D.users).map(u=>`<option value="${esc(u.id)}" ${u.id===e.uid?'selected':''}>${esc(u.nom)}</option>`).join('')}</select></label>
   <label class="f">Poste dans l'organigramme<select name="posteId"><option value="">—</option>${live(D.postes).map(p=>`<option value="${esc(p.id)}" ${p.id===e.posteId?'selected':''}>${esc(p.intitule)} (${esc((byId('depts',p.dept)||{}).nom||'')})</option>`).join('')}</select></label>
   <div style="display:flex;gap:12px;align-items:center;margin:8px 0">${avatar(e,64)}<label class="f" style="flex:1">Photo de l'employé<input type="file" id="empph" accept="image/*" capture="user"></label></div><input type="hidden" name="photo" value="${esc(e.photo||'')}">
+  ${e.actif===false&&e.sortie?`<p class="small" style="border-left:3px solid #B42318;padding-left:8px">Sorti(e) le <b>${dfr(e.sortie)}</b> · ${esc(e.motifSortie||'')}${e.noteSortie?' · '+esc(e.noteSortie):''}</p>`:''}
   <label class="chk"><input type="checkbox" name="actif" ${e.actif!==false?'checked':''}> Employé actif</label>
-  <div class="btns"><button class="pr" type="submit">Enregistrer</button>${id?`<button type="button" data-act="empFiche" data-id="${esc(id)}">Fiche individuelle (PDF)</button>`:''}<button type="button" class="ghost" data-act="close">Annuler</button></div></form>`);
+  <p class="small muted">Pour nommer à un poste : choisissez-le ci-dessus dans « Poste dans l'organigramme », ou passez par Organisation › Fiches de poste › Nommer.</p>
+  <div class="btns"><button class="pr" type="submit">Enregistrer</button>${id?`<button type="button" data-act="empFiche" data-id="${esc(id)}">Fiche individuelle (PDF)</button>`:''}${id&&e.actif!==false&&perm('paie')?`<button type="button" class="dg" data-act="empEnd" data-id="${esc(id)}">Fin de contrat et blocage de l'accès</button>`:''}<button type="button" class="ghost" data-act="close">Annuler</button></div></form>`);
 }
+/* ---------- Fin de contrat : sortie de l'employé, poste libéré, accès à l'application bloqué ---------- */
+const MOTIFS_SORTIE=['Démission','Licenciement','Licenciement pour faute grave','Fin de contrat à durée déterminée','Rupture d\'un commun accord','Fin de période d\'essai','Retraite','Décès','Autre'];
+function empUser(e){if(!e)return null;const u=e.uid&&byId('users',e.uid);if(u&&!u.del)return u;return live(D.users).find(x=>String(x.nom||'').trim().toLowerCase()===String(e.nom||'').trim().toLowerCase())||null}
+const userBlocked=u=>!u||u.actif===false&&(u.keys||[]).every(k=>k.rev);
+function empEndForm(id){const e=byId('emps',id),u=empUser(e),p=byId('postes',e.posteId),tk=u?live(D.tasks).filter(t=>t.resp===u.id&&(+t.av||0)<100).length:0;
+  openSheet(`<h2>Fin de contrat</h2><p><b>${esc(e.nom)}</b>${p?' · '+esc(p.intitule):''}</p><form id="fend" data-id="${esc(id)}">
+  <div class="row2"><label class="f">Date de fin du contrat<input type="date" name="date" value="${today()}" required></label><label class="f">Motif<select name="motif">${MOTIFS_SORTIE.map(m=>`<option>${m}</option>`).join('')}</select></label></div>
+  <label class="f">Observation (référence de la lettre, préavis…)<input name="note" maxlength="200"></label>
+  ${u?`<label class="chk"><input type="checkbox" name="block" checked ${isGerant()?'':'disabled'}> Bloquer son accès à l'application (compte « ${esc(u.nom)} », ${(u.keys||[]).filter(k=>!k.rev).length} appareil(s))</label>${isGerant()?'':'<p class="small neg">Seul le gérant peut bloquer un accès : il en sera alerté.</p>'}`:'<p class="small muted">Aucun compte d\'application relié à cet employé.</p>'}
+  <ul class="small"><li>L'employé passe en « inactif » : plus de bulletin de paie à partir du mois suivant ; son historique est conservé.</li>${p?`<li>Le poste « ${esc(p.intitule)} » redevient vacant dans l'organigramme.</li>`:''}${u?`<li>Ses appareils sont révoqués : tout ce qu'il enverrait après est refusé, et ses téléphones effacent les données de l'entreprise à la prochaine synchronisation.</li>`:''}${tk?`<li class="neg">${tk} tâche(s) en cours lui sont attribuées : pensez à les réattribuer.</li>`:''}</ul>
+  ${finOn()&&u&&finRole(u)?'<p class="small" style="border-left:3px solid #B7791F;padding-left:8px">Cette personne connaissait le code entreprise et avait la clé des données financières. Si le départ se passe mal, changez aussi le code entreprise.</p>':''}
+  <div class="btns"><button class="dg" type="submit">Confirmer la fin de contrat</button><button type="button" class="ghost" data-act="close">Annuler</button></div></form>`)}
+async function empEnd(id,F){const e0=byId('emps',id);if(!perm('paie'))throw new Error('Droit « paie » requis');if(!RX.date.test(F.date||''))throw new Error('Date invalide');
+  const u0=empUser(e0),block=!!F.block&&!!u0&&isGerant();
+  if(block){if(u0.id===ME)throw new Error('Vous ne pouvez pas bloquer votre propre accès');if(u0.role==='Gérant'&&gerantsActifs().filter(x=>x.id!==u0.id).length<1)throw new Error('C\'est le dernier gérant actif : impossible de le bloquer')}
+  if(!ask('Confirmer la fin de contrat de '+e0.nom+' au '+dfr(F.date)+(block?' et le blocage immédiat de son accès':'')+' ?'))return;
+  const e=JSON.parse(JSON.stringify(e0));e.actif=false;e.sortie=F.date;e.motifSortie=String(F.motif||'').slice(0,60);e.noteSortie=String(F.note||'').slice(0,200);e.posteId='';
+  await commit('emps',e,'fin de contrat',e.nom+' — '+e.motifSortie+' au '+dfr(F.date));
+  if(block){const u=JSON.parse(JSON.stringify(u0));u.actif=false;for(const k of u.keys)if(!k.rev)k.rev=NOW();await commit('users',u,'blocage de l\'accès',u.nom+' (fin de contrat)')}
+  closeSheet();render();schedulePush();toast(e.nom+' : contrat terminé'+(block?', accès bloqué':''))}
+/* Un appareil dont l'utilisateur est retiré, ou dont la clé est révoquée, efface les données de l'entreprise. */
+const revokedMe=()=>{const u=meU();if(!u)return false;const k=(u.keys||[]).find(x=>x.kid===KID);return u.del||u.actif===false||!!(k&&k.rev)};
+function wipeDevice(){try{localStorage.removeItem(SKEY);localStorage.removeItem(UIKEY);indexedDB.deleteDatabase('mgc-photos')}catch(e){}
+  D=null;LOC=null;DEK=null;PRIV=null;ME=null;HDR=null;document.body.innerHTML='<div style="font-family:sans-serif;max-width:480px;margin:60px auto;padding:20px;text-align:center"><h2>Accès retiré</h2><p>Le gérant a retiré votre accès à l\'application de l\'entreprise. Les données de l\'entreprise ont été effacées de cet appareil.</p></div>'}
 function slipForm(id){
   const mois=sub.mois||today().slice(0,7);
   const s=id?byId('slips',id):{id:'',mois,emp:'',base:0,primes:0,indem:0,ipr:0,avance:0,st:'B'};
@@ -3553,7 +3580,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612021120',APP_NEWS=[["Correctif : photos des employés, photo du gérant, fiches de poste longues et coffre se synchronisent enfin sur tous les téléphones", "organisation", {}, ""], ["Protection des données financières : à activer par le gérant dans Réglages › Sécurité", "reglages", {"reg": "securite"}, ""], ["Les ouvriers et l'avocat ne reçoivent plus la comptabilité, la paie ni les factures sur leur téléphone", "reglages", {"reg": "securite"}, ""]];
+const APP_BUILD='202612021147',APP_NEWS=[["Fin de contrat : sortie de l'employé, poste libéré et accès à l'application bloqué en une seule action (Paie › Employés › Modifier)", "paie", {}, ""], ["Un téléphone dont l'accès est retiré efface les données de l'entreprise à la synchronisation", "reglages", {"reg": "users"}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -5123,7 +5150,7 @@ async function pull(manual){
     if(busy){if(!manual)return;for(let i=0;i<50&&busy;i++)await new Promise(z=>setTimeout(z,200));if(busy)return}
     own=true;busy=true;
     for(const row of rows){n++;try{const {p}=await unpackFile(row.payload,LOC.pass);const rep=await merge(await openD(p),false);acc+=rep.acc;rej+=rep.rej.length}catch(e){rej++}LOC.lastPull=row.updated_at}
-    LOC.lastSync=NOW();SYNC.err='';finPurge();
+    LOC.lastSync=NOW();SYNC.err='';finPurge();if(revokedMe()){setTimeout(wipeDevice,0);return}
     if(acc||rej)await audit('synchronisation serveur','*','*',`${n} appareil(s) : ${acc} reçus, ${rej} refusés`);
     scheduleSave();
   }finally{SYNC.busy=false;if(own)busy=false}
@@ -5266,7 +5293,7 @@ document.addEventListener('click',ev=>{
     jvOk:()=>jvSet(id,'Validé').catch(e=>toast(e.message)),jvKo:()=>jvSet(id,'À reprendre').catch(e=>toast(e.message)),empFiche:()=>empFiche(id),
     vaultNew:async()=>{const a=window.prompt('Choisissez le code du coffre confidentiel (8 caractères au moins). Il n\'est jamais enregistré : sans lui, les données du coffre sont illisibles.');if(!a)return;const b2=window.prompt('Retapez le code du coffre');if(a!==b2)return toast('Les deux codes diffèrent');await vaultSet(a);render();toast('Coffre créé : donnez ce code uniquement aux personnes autorisées')},
     vdel:async()=>{if(!ask('Supprimer définitivement cet élément ?'))return;await vcommit(k,{...(VC[k][id]),del:true},'suppression',k);closeSheet();render()},
-    finActivate:()=>finActivate(),finKeyFile:()=>finKeyFile(id),
+    finActivate:()=>finActivate(),empEnd:()=>empEndForm(id),finKeyFile:()=>finKeyFile(id),
     posteNom:async()=>{const eid=($('#pnomEmp')||{}).value;if(!eid)throw new Error('Choisissez un employé');const e=JSON.parse(JSON.stringify(byId('emps',eid))),p=byId('postes',id),old=e.posteId&&byId('postes',e.posteId);if(old&&!ask(e.nom+' occupe actuellement le poste « '+old.intitule+' ». Le nommer plutôt à « '+p.intitule+' » ?'))return;
   const occ=posteHolders(id).filter(x=>x.id!==eid);if(isHeadPoste(p)&&occ.length){if(!ask('« '+p.intitule+' » est un poste à titulaire unique, occupé par '+occ.map(x=>x.nom).join(', ')+'. Nommer '+e.nom+' à sa place ? '+(occ.length>1?'Ils seront retirés':'Il ou elle sera retiré(e)')+' de ce poste et restera dans le personnel.'))return;for(const o of occ){const x=JSON.parse(JSON.stringify(o));x.posteId='';await commit('emps',x,'retrait du poste',x.nom+' (remplacé(e) par '+e.nom+')')}}
   e.posteId=id;e.poste=p.intitule.slice(0,80);await commit('emps',e,'nomination',e.nom+' → '+p.intitule);
@@ -5432,6 +5459,7 @@ async function submitForm(f,F){switch(f.id){
     case 'fgcfl':await saveGcfl(f,F);break;
     case 'frg':await rgSave(f,F);break;
     case 'fann':{const a={id:uid(),date:today(),titre:F.titre.slice(0,120),txt:F.txt.slice(0,3000),prio:F.prio,fin:F.fin||'',cible:F.cible||'tous'};await commit('ann',a,'annonce',a.titre);closeSheet();render();toast('Annonce publiée');break}
+    case 'fend':await empEnd(f.dataset.id,F);break;
     case 'fvault':await vaultUnlock(F.code);render();toast('Coffre ouvert');break;
     case 'fdept':{const id=f.dataset.id,d=id?JSON.parse(JSON.stringify(byId('depts',id))):{id:uid()};Object.assign(d,{nom:F.nom.slice(0,80),code:(F.code||'').slice(0,10),parent:F.parent||'',couleur:/^#[0-9a-f]{6}$/i.test(F.couleur)?F.couleur:'#1d4f91',mission:(F.mission||'').slice(0,1500),resp:F.resp||'',ordre:+F.ordre||10,units:(F.units||'').slice(0,800),ext:(F.ext||'').slice(0,600),note:(F.note||'').slice(0,80),codir:F.codir?1:0});if(d.parent===d.id)throw new Error('Rattachement impossible');await commit('depts',d,'département',d.nom);closeSheet();render();break}
     case 'forga':await commitSettings({...D.settings,orgAssoc:(F.assoc||'').slice(0,600),orgVer:(F.ver||'').slice(0,60),orgAppr:RX.date.test(F.appr||'')?F.appr:'',orgGer:(F.ger||'').slice(0,80),orgGerPh:RX.img.test(F.gerph||'')&&F.gerph.length<120000?F.gerph:'',orgConsNom:(F.cnom||'').slice(0,60),orgCons:(F.cons||'').slice(0,800)},'organigramme','gouvernance');closeSheet();render();toast('Organigramme mis à jour');break;
