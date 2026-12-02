@@ -679,7 +679,7 @@ const TR=c=>TRESO.find(t=>t[0]===c);
 const isTreso=c=>!!TR(c);
 const JR={CA:'Caisse',BQ:'Banque',MM:'Mobile money',AC:'Achats',VE:'Ventes',PA:'Paie',OD:'Opérations diverses',AN:'À-nouveaux'};
 const STK={'311':{l:'Marchandises',ach:'601',v:'6031'},'321':{l:'Matières premières',ach:'602',v:'6032'},'331':{l:'Fournitures consommables',ach:'604',v:'6033'},'361':{l:'Produits finis',ach:null,v:'736'}};
-const COLL=['users','roles','accounts','acts','tiers','items','emps','docs','aprs','entries','pays','slips','moves','assets','recs','projects','tasks','parcels','cycles','farmops','bandes','pouops','chops','cmds','budgets','objs','pos','lots','pisops','stcs','stops','rels','prevs','deps','invs','equips','gammes','mops','conges','pres','prets','depts','postes','photos','journ','bps','gouv','juri','ctrs','hse','sav','arch','devp','ao','risk','assur','ann','lus','vues','jval','log'];
+const COLL=['users','roles','accounts','acts','tiers','items','emps','docs','aprs','entries','pays','slips','moves','assets','recs','projects','tasks','parcels','cycles','farmops','bandes','pouops','chops','cmds','budgets','objs','pos','lots','pisops','stcs','stops','rels','prevs','deps','invs','equips','gammes','mops','conges','pres','prets','depts','postes','photos','journ','bps','gouv','juri','ctrs','hse','sav','arch','devp','ao','risk','assur','ann','lus','vues','jval','annu','log'];
 const ROLES=['Gérant','Comptable','Saisie','Chef de chantier','Ouvrier','Avocat'];
 
 /* ============ ÉTAT ============ */
@@ -698,7 +698,7 @@ const BUILTIN={'Gérant':null,'Comptable':null,'Saisie':['stocks','tiers','ferme
 function perm(p,u){u=u||meU();if(!u)return false;const r=u.role;if(r==='Gérant')return true;if(r==='Comptable')return !['contrats','gouvernance','juridique'].includes(p);if(Array.isArray(BUILTIN[r]))return BUILTIN[r].includes(p);const ro=D.roles&&D.roles.find(x=>x.id===r&&!x.del);return !!(ro&&ro.perms&&ro.perms[p])}
 const VOK=v=>!D?true:(XOK[v]?XOK[v]():modOK(v));
 const caK=(from,to,act)=>solde(perBal(from,to,act),['70'],'C');
-const empOfUser=uid=>{const L=live(D.emps).filter(e=>e.actif!==false),u=byId('users',uid)||{};return L.find(e=>e.uid===uid)||L.find(e=>!e.uid&&String(e.nom||'').trim().toLowerCase()===String(u.nom||'').trim().toLowerCase())};
+const empOfUser=uid=>{const L=empsPub().filter(e=>e.actif!==false),u=byId('users',uid)||{};return L.find(e=>e.uid===uid)||L.find(e=>!e.uid&&String(e.nom||'').trim().toLowerCase()===String(u.nom||'').trim().toLowerCase())};
 const isHeadPoste=p=>!!p&&(p.cat==='Direction'||live(D.depts).some(d=>d.resp===p.id)||/^(gérant|directeur|directrice)/i.test(p.intitule||''));
 function roleFor(p){const t=String(p&&p.intitule||'').toLowerCase();if(!t)return '';if(/gérant|directeur général|directrice générale/.test(t))return 'Gérant';if(/avocat|juriste|juridique/.test(t))return 'Avocat';if(/comptable|directeur financier|directrice financière|\bdaf\b/.test(t))return 'Comptable';if(/caissier|caissière|assistant|secrétaire|magasinier|commercial|acheteur|logisticien/.test(t))return 'Saisie';if(/chef|responsable|directeur|directrice|conducteur|superviseur|coordinat/.test(t))return 'Chef de chantier';return 'Ouvrier'}
 const roleRisk=(u,p)=>{if(!u||!p||!BUILTIN.hasOwnProperty(u.role))return '';const s=roleFor(p);return s&&s!==u.role?s:''};
@@ -849,6 +849,7 @@ function canWrite(u,c,r,old){
     case 'jval':if(!(adm||perm('projets',u)))return 'validation réservée au chef de projet';break;
     case 'lus':if(old)return 'accusé de lecture intangible';if(r.u!==u.id||r.id!=='lu_'+r.a+'_'+u.id)return 'accusé de lecture invalide';break;
     case 'depts':case 'postes':if(!perm('rh',u))return 'droit « organisation » requis';break;
+    case 'annu':if(!(perm('paie',u)||perm('rh',u)))return 'droit « paie » ou « organisation » requis';break;
     case 'bps':if(!perm('bp',u))return 'droit « business plans » requis';break;
     case 'ctrs':if(!perm('contrats',u))return 'droit « contrats » requis';break;
     case 'gouv':if(!perm('gouvernance',u))return 'droit « gouvernance » requis';break;
@@ -865,6 +866,7 @@ function canWriteSettings(u,s,old){
   if(!old&&!D.settings&&u&&u.role==='Gérant')return '';
   if(!u||u.role!=='Gérant'||u.del)return 'réglages réservés au gérant';
   if(s.by!==u.id)return 'auteur incohérent';
+  if(old&&old.fin&&old.fin.check&&JSON.stringify(s.fin||null)!==JSON.stringify(old.fin))return 'la clé des données financières ne peut pas être changée';
   if(old){if((s.lock||'')<(old.lock||''))return 'une clôture ne peut pas être annulée';
     if(s.base!==old.base&&D.entries.some(e=>!e.del))return 'devise de tenue figée après la première écriture';}
   return '';
@@ -888,7 +890,7 @@ async function commit(c,r,action,sum,opt={}){
   const i=D[c].findIndex(x=>x.id===r.id);if(i<0)D[c].push(r);else D[c][i]=r;
   VER++;
   if(c!=='log'&&!opt.noAudit)await audit(action||(old?(r.del?'suppression':'modification'):'création'),c,r.id,sum||'');
-  scheduleSave();schedulePush();return r;
+  scheduleSave();schedulePush();if(c==='emps')await annuOne(r).catch(e=>console.warn('annu',e));return r;
 }
 async function commitSettings(s,action,sum){
   const old=D.settings?JSON.parse(JSON.stringify(D.settings)):null;
@@ -925,7 +927,7 @@ function clean(v,depth=0,key=''){
   if(depth>6)return undefined;
   if(v===null||typeof v==='boolean')return v;
   if(typeof v==='number')return Number.isFinite(v)?v:0;
-  if(typeof v==='string')return v.slice(0,(key==='logo'||key==='signature')?600000:key==='img'?160000:2000);
+  if(typeof v==='string')return v.slice(0,(key==='logo'||key==='signature')?600000:(key==='img'||/^data:image\//.test(v))?160000:key==='ct'?400000:20000);
   if(Array.isArray(v))return v.slice(0,500).map(x=>clean(x,depth+1));
   if(typeof v==='object'){const o={};for(const k of Object.keys(v).slice(0,80)){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;o[k]=clean(v[k],depth+1,k)}return o}
   return undefined;
@@ -1120,7 +1122,7 @@ function kpi5(){const t=today(),m0=t.slice(0,8)+'01',ms=[];for(let k=5;k>=0;k--)
   if(perm('achats')||perm('valider')||perm('atelier')||isAdmin())T.push(['achats','k2','Commandes en cours',cm.length+po.length,tr('↑ +'+allc.filter(x=>(x.date||'')>=m0).length+' ce mois',1),ms.map(([a,b])=>allc.filter(x=>(x.date||'')>=a&&(x.date||'')<=b).length),'#1f9d55','achats']);
   if(perm('etats')){const S=ms.map(([a,b])=>caK(a,b)),pm=new Date(t+'T12:00:00');pm.setDate(1);pm.setMonth(pm.getMonth()-1);const a=pm.toLocaleDateString('sv-SE'),ld=lastDay(a.slice(0,7)),e=a.slice(0,8)+t.slice(8),P=caK(a,e>ld?ld:e),M=S[5],r=P?Math.round((M-P)/Math.abs(P)*100):0;
     T.push(['wallet','k3','Chiffre d\'affaires (mois)',money(M),P?tr((r>=0?'↑ +':'↓ ')+r+' %',r):tr('',0),S,'#ef7d00','direction'])}
-  const em=live(D.emps).filter(x=>x.actif!==false);T.push(['users','k4','Employés',em.length,tr('↑ +'+em.filter(x=>(x.emb||'')>=m0).length+' ce mois',1),ms.map(([,b])=>em.filter(x=>!x.emb||x.emb<=b).length),'#7c4ddb','organisation']);
+  const em=empsPub().filter(x=>x.actif!==false);T.push(['users','k4','Employés',em.length,tr('↑ +'+em.filter(x=>(x.emb||'')>=m0).length+' ce mois',1),ms.map(([,b])=>em.filter(x=>!x.emb||x.emb<=b).length),'#7c4ddb','organisation']);
   const due=b=>live(D.tasks).filter(x=>pOK(x.projet)&&x.fin<=b),rate=b=>{const l=due(b);return l.length?Math.round(100*l.filter(x=>(+x.av||0)>=100).length/l.length):0};const rs=ms.map(([,b])=>rate(b));
   T.push(['check','k5','Taux de réalisation',(due(t).length?rs[5]:'—')+(due(t).length?' %':''),tr('tâches échues terminées',0),[],'#0f9d9a','projets']);
   return `<div class="kp5">${T.map(([ic,c,l,v,trh,ser,col,g])=>`<button class="kp" data-go="${g}"><i class="${c}">${ico(ic)}</i><span class="kt"><span class="kl">${l}</span><span class="kv"><b class="kpv">${v}</b>${trh}</span></span>${spark(ser,col)}</button>`).join('')}</div>`}
@@ -1410,7 +1412,7 @@ function orgCompact(){const dp=live(D.depts).filter(d=>!d.parent||!byId('depts',
   return `<section class="pan ocp"><div class="pb"><div class="oc"><div class="ocb ag">${ico('users')}<span><b>Assemblée des associés</b><small>Propriétaires de ${esc(S.nom||'la société')}</small></span></div>
    <div class="ocl"><div class="ocb dg" data-act="sub" data-k="opost" data-v="${esc(head?head.id:'')}">${avatar({nom:gh?gh.nom:'Gérant',photo:gh&&gh.photo||S.orgGerPh},64)}<span><b>${esc(gh?gh.nom:'Gérant')}</b><small>Gérant · Direction générale</small><i>DG</i></span></div><span class="ocd"></span><div class="ocb cc">${ico('handshake')}<span><b>${esc(S.orgConsNom||'Conseil consultatif')}</b><small>Conseil stratégique et d'orientation</small></span></div></div>
    <div class="ocrow" style="--n:${top.length}">${top.map(d=>{const [h,x]=respOf(d);return `<button class="ocd2" data-act="sub" data-k="opost" data-v="${esc(x?x.id:'')}" style="--dc:${d.couleur||'#1565d8'}"><b>${esc(d.nom||d.intitule||'')}</b>${avatar({nom:h?h.nom:'?',photo:h&&h.photo},48)}<span>${esc(h?h.nom:'Vacant')}</span><small>${esc(x?x.intitule:'')}</small></button>`}).join('')}</div></div></div></section>`}
-function botOrg(){if((sub.orv||'org')!=='org')return '';const em=live(D.emps).filter(e=>e.actif!==false),dp=live(D.depts),pa=live(D.tiers).filter(x=>x.type==='P'),stc=D.stcs?live(D.stcs):[];
+function botOrg(){if((sub.orv||'org')!=='org')return '';const em=empsPub().filter(e=>e.actif!==false),dp=live(D.depts),pa=live(D.tiers).filter(x=>x.type==='P'),stc=D.stcs?live(D.stcs):[];
   const po=live(D.postes),sel=byId('postes',sub.opost)||po.find(x=>/^gérant/i.test(x.intitule||''))||po[0];
   const holder=sel&&posteHolders(sel.id)[0],missions=sel?String(sel.resp||sel.mission||'').split('\n').filter(Boolean).slice(0,3):[];
   const fiche=sel?`<div class="fpo"><div class="fpoh">${avatar({nom:holder?holder.nom:sel.intitule,photo:holder&&holder.photo||(/^gérant/i.test(sel.intitule)?D.settings.orgGerPh:'')},88)}<span><b>${esc(holder?holder.nom:'Poste à pourvoir')}</b><em>${esc(sel.intitule)}</em><span class="tag ${holder?'g':'y'}">${holder?'En poste':'Vacant'}</span></span></div><ul class="fpoi"><li>${ico('org')}Département : <b>${esc((byId('depts',sel.dept)||{}).intitule||(byId('depts',sel.dept)||{}).nom||'—')}</b></li>${holder&&holder.tel?`<li>${ico('phone')||''}Téléphone : <b>${esc(holder.tel)}</b></li>`:''}</ul>${missions.length?`<b class="fpom">${ico('check')}Missions principales</b><ul class="fpol">${missions.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}<button class="pr" data-act="posteOpen" data-id="${esc(sel.id)}">Voir fiche complète →</button></div>`:'<p class="empty">Aucun poste.</p>';
@@ -1532,11 +1534,11 @@ async function unlock(id,pin){
   const v=JSON.parse(dec.decode(await aesD(DEK,HDR.data)));D=v.D;LOC=v.LOC;for(const c of COLL)D[c]=D[c]||[];ME=id;h.fails=0;h.until=0;VER++;
   SESSION_RAW=raw;SESSION_PJ=JSON.parse(dec.decode(PJB));
   const u=meU();if(!u||u.del||u.actif===false){lockNow();throw new Error('Cet utilisateur a été retiré par le gérant')}
-  UI.lastUser=id;saveUI();await audit('connexion','users',id,u.nom);if(perm('valider',u))await pcgFix().catch(e=>console.warn('pcgFix',e));
+  UI.lastUser=id;saveUI();finPurge();await audit('connexion','users',id,u.nom);if(finOn()&&LOC.fk)annuAll().catch(e=>console.warn('annu',e));if(perm('valider',u))await pcgFix().catch(e=>console.warn('pcgFix',e));
   if(SRV())setTimeout(()=>pull().then(()=>push()).catch(e=>{SYNC.err=e.message}),500);
   if(h.must){render();changePinForm(true);return}
 }
-async function lockNow(){if(D){await saveNow()}D=null;LOC=null;DEK=null;PRIV=null;KID=null;ME=null;SESSION_RAW=null;SESSION_PJ=null;SESSION_KPRF=null;RTOK=null;PINWEAK=false;VK=null;for(const k in VC)delete VC[k];for(const k in PHURL){URL.revokeObjectURL(PHURL[k]);delete PHURL[k]}MATIN=false;closeSheet();loadHDR();render()}
+async function lockNow(){if(D){await saveNow()}D=null;LOC=null;DEK=null;PRIV=null;KID=null;ME=null;SESSION_RAW=null;SESSION_PJ=null;SESSION_KPRF=null;RTOK=null;PINWEAK=false;VK=null;FKEY=null;for(const k in VC)delete VC[k];for(const k in PHURL){URL.revokeObjectURL(PHURL[k]);delete PHURL[k]}MATIN=false;closeSheet();loadHDR();render()}
 let lastAct=NOW(),hiddenAt=0;
 ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{lastAct=NOW()},{passive:true}));
 setInterval(()=>{if(D&&NOW()-lastAct>5*60e3)lockNow().then(()=>toast('Verrouillé après 5 minutes d\'inactivité'))},20e3);
@@ -1587,6 +1589,41 @@ function saveFile(){const {name,text,type}=PENDING;const blob=new Blob([text],{t
 async function shareFile(){const {name,text,type}=PENDING;const file=new File([text],name,{type:'application/octet-stream'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
   saveFile()}
+/* ---------- Données financières protégées : chiffrées avec une clé que seuls les rôles financiers reçoivent ---------- */
+const FCOL=['tiers','items','emps','docs','aprs','entries','pays','slips','moves','assets','recs','budgets','objs','pos','stcs','stops','rels','prevs','invs','prets','bps'];
+const finOn=()=>!!(D&&D.settings&&D.settings.fin&&D.settings.fin.check);
+const finRole=u=>!!u&&!NOFIN.includes(u.role);
+let FKEY=null;
+async function fkImport(b){return crypto.subtle.importKey('raw',b64d(b),'AES-GCM',false,['encrypt','decrypt'])}
+async function fkKey(){if(!LOC||!LOC.fk)return null;if(!FKEY)FKEY=await fkImport(LOC.fk);return FKEY}
+async function packD(){if(!finOn())return {D:{...D}};const pub={...D};for(const c of FCOL)delete pub[c];const o={D:pub},k=await fkKey();
+  if(k){const sens={};for(const c of FCOL)sens[c]=D[c];o.F=await aesE(k,enc.encode(JSON.stringify(sens)))}return o}
+async function openD(p,fkb){const d={...(p.D||{})},fk=fkb||(LOC&&LOC.fk),fin=!!((d.settings&&d.settings.fin&&d.settings.fin.check)||finOn());
+  if(p.F&&fk){try{Object.assign(d,JSON.parse(dec.decode(await aesD(fkb?await fkImport(fkb):await fkKey(),p.F))))}catch(e){throw new Error('Clé des données financières incorrecte')}}
+  if(fin&&!fk)for(const c of FCOL)delete d[c];return d}
+function finPurge(){if(!finOn()||(LOC&&LOC.fk)||!NOFIN.includes(role()))return;let n=0;for(const c of FCOL){n+=(D[c]||[]).length;D[c]=[]}if(n){VER++;scheduleSave()}}
+const annuOf=e=>({id:'an_'+e.id,emp:e.id,nom:e.nom||'',posteId:e.posteId||'',poste:e.poste||'',photo:e.photo||'',actif:e.actif!==false,uid:e.uid||'',del:!!e.del});
+async function annuOne(e){if(!finOn()||!(perm('paie')||perm('rh')))return;const a=annuOf(e),o=D.annu.find(x=>x.id===a.id);if(o&&Object.keys(a).every(k=>JSON.stringify(o[k])===JSON.stringify(a[k])))return;await commit('annu',{...(o?JSON.parse(JSON.stringify(o)):{}),...a},'annuaire',a.nom,{noAudit:true})}
+async function annuAll(){if(!finOn()||!(perm('paie')||perm('rh')))return;for(const e of D.emps)await annuOne(e)}
+const empsPub=()=>{const E=live(D.emps);if(E.length||!live(D.annu||[]).length)return E;return live(D.annu).map(a=>({id:a.emp,nom:a.nom,posteId:a.posteId,poste:a.poste,photo:a.photo,actif:a.actif,uid:a.uid}))};
+async function finActivate(){if(!isGerant())throw new Error('Réservé au gérant');if(finOn())throw new Error('Protection déjà active');
+  if(!ask('Activer la protection des données financières ?\n\nLa comptabilité, la paie, les factures, les stocks et les tiers seront chiffrés avec une clé que seuls les rôles financiers recevront. Les ouvriers et l\'avocat ne les recevront plus du tout.\n\nChaque autre téléphone financier (comptable, saisie, chef de chantier…) devra importer un fichier de clé que vous allez créer. Refaites aussi votre invitation de secours.'))return;
+  const raw=rnd(32),b=b64e(raw),k=await fkImport(b),s=JSON.parse(JSON.stringify(D.settings));s.fin={check:await aesE(k,enc.encode('mgc-fin')),at:today()};
+  LOC.fk=b;FKEY=k;await commitSettings(s,'protection des données financières','activation');await annuAll();await saveNow();schedulePush();render();toast('Protection activée. Créez maintenant les fichiers de clé des autres rôles financiers.')}
+async function finKeyFile(uid){if(!isGerant()||!LOC.fk)throw new Error('Réservé au gérant, sur un appareil qui a la clé');const u=byId('users',uid);if(!finRole(u))throw new Error('Ce rôle ne reçoit pas les données financières');
+  const pin=window.prompt('PIN provisoire pour ce fichier de clé (6 chiffres ou plus). Donnez-le à '+u.nom+' de vive voix, séparément du fichier.');if(pin===null)return;if(!/^\d{6,}$/.test(pin))throw new Error('PIN provisoire : 6 chiffres ou plus');
+  const salt=rnd(16),k=await kdf(pin,salt);const txt=await packFile('finkey',{uid,salt:b64e(salt),k:await aesE(k,enc.encode(LOC.fk)),from:meU().nom,at:NOW()},LOC.pass);
+  download('Cle-finances_'+u.nom.replace(/\W+/g,'_')+'.mgc',txt,'application/json');await audit('clé finances','users',uid,'fichier de clé pour '+u.nom);toast('Fichier de clé créé pour '+u.nom)}
+async function finKeyImport(text){const {f,p}=await unpackFile(text,LOC.pass);if(f.kind!=='finkey')throw new Error('Ce fichier n\'est pas un fichier de clé');if(p.uid!==ME)throw new Error('Ce fichier de clé est destiné à un autre utilisateur');
+  const pin=window.prompt('PIN provisoire reçu avec le fichier de clé');if(pin===null)return;let b;try{b=dec.decode(await aesD(await kdf(pin,b64d(p.salt)),p.k))}catch(e){throw new Error('PIN provisoire incorrect')}
+  try{if(dec.decode(await aesD(await fkImport(b),D.settings.fin.check))!=='mgc-fin')throw 0}catch(e){throw new Error('Cette clé ne correspond pas à votre entreprise')}
+  LOC.fk=b;FKEY=null;await saveNow();if(SRV()){LOC.lastPull='1970-01-01T00:00:00Z';await pull(true).catch(e=>{SYNC.err=e.message});schedulePush()}render();toast('Clé importée : données financières synchronisées')}
+function finPanel(){if(DEMO)return '';const on=finOn(),fk=!!(LOC&&LOC.fk);
+  if(!on)return isGerant()?`<h3>Protection des données financières</h3><div class="card"><p class="small">Aujourd'hui, toute la base (comptabilité, paie, factures…) est copiée sur le téléphone de chaque collaborateur, même si l'écran la masque. Activez la protection : ces données seront chiffrées avec une clé que seuls les rôles financiers reçoivent. Les ouvriers et l'avocat ne les recevront plus.</p><button class="pr" data-act="finActivate">Activer la protection</button></div>`:'';
+  if(!fk&&NOFIN.includes(role()))return `<h3>Protection des données financières</h3><p class="small">Active. Votre rôle ne reçoit pas les données financières : elles ne sont pas sur ce téléphone.</p>`;
+  if(!fk)return `<h3>Protection des données financières</h3><div class="card" style="border-left:4px solid #B42318"><b>Clé à importer</b><p class="small">Le gérant a protégé les données financières. Demandez-lui votre fichier de clé et le PIN provisoire. En attendant, vos saisies financières restent sur ce téléphone et ne sont pas envoyées.</p><label class="bt">Importer mon fichier de clé<input type="file" id="fkf" accept="*/*" hidden></label></div>`;
+  const L=live(D.users).filter(u=>u.id!==ME&&u.actif!==false&&finRole(u));
+  return `<h3>Protection des données financières</h3><p class="small"><span class="tag g">Active</span> depuis le ${dfr(D.settings.fin.at)}. Ce téléphone a la clé.</p>${isGerant()?`${L.length?`<p class="small">Fichier de clé à remettre à chaque rôle financier (avec un PIN provisoire donné de vive voix) :</p>${L.map(u=>`<div class="btns" style="margin:4px 0"><button class="ghost" data-act="finKeyFile" data-id="${esc(u.id)}">Fichier de clé pour ${esc(u.nom)} (${esc(roleName(u.role))})</button></div>`).join('')}`:''}<p class="small muted">Les nouvelles invitations des rôles financiers contiennent déjà la clé. Refaites votre invitation de secours si elle date d'avant l'activation.</p>`:''}`}
 async function packFile(kind,payload,pass){
   const salt=rnd(16),key=await kdf(pass,salt);const body=await aesE(key,enc.encode(JSON.stringify(payload)));
   return JSON.stringify({app:'mupglobal-compta',v:2,kind,company:D.settings.nom,salt:b64e(salt),...body});
@@ -1598,13 +1635,13 @@ async function unpackFile(text,pass){
   try{return {f,p:JSON.parse(dec.decode(await aesD(await kdf(pass,b64d(f.salt)),f)))}}catch(e){throw new Error('Code entreprise incorrect, ou fichier modifié après son envoi')}
 }
 async function exportSync(){
-  const txt=await packFile('sync',{D:{...D},from:meU().nom,at:NOW()},LOC.pass);
+  const txt=await packFile('sync',{...await packD(),from:meU().nom,at:NOW()},LOC.pass);
   download(`MupGlobal-ERP_${today()}_${(meU().nom||'').split(' ')[0]}.mgc`,txt,'application/json');
   LOC.lastExport=NOW();await audit('export','*','*','fichier de synchronisation');toast('Fichier chiffré prêt à envoyer');
 }
 async function importSync(text){
   const {p}=await unpackFile(text,LOC.pass);
-  const rep=await merge(p.D||{},false);
+  const rep=await merge(await openD(p),false);finPurge();
   await audit('import','*','*',`de ${p.from||'?'} : ${rep.acc} acceptés, ${rep.rej.length} refusés`);
   render();showReport(rep,p.from);
 }
@@ -1622,7 +1659,8 @@ async function makeInvite(userId,tmpPin){
   await commit('users',u,'invitation',u.nom+' (appareil '+code+')');
   const salt=rnd(16),k=await kdf(tmpPin,salt);
   const inv={uid:u.id,kid:kp.kid,code,salt:b64e(salt),p:await aesE(k,enc.encode(JSON.stringify(kp.privJwk)))};
-  const txt=await packFile('invite',{D:{...D},from:meU().nom,at:NOW(),invite:inv},LOC.pass);
+  if(finOn()&&finRole(u)&&LOC.fk)inv.fk=await aesE(k,enc.encode(LOC.fk));
+  const txt=await packFile('invite',{...await packD(),from:meU().nom,at:NOW(),invite:inv},LOC.pass);
   const fn=`Invitation_${u.nom.replace(/\W+/g,'_')}.mgc`;download(fn,txt,'application/json',inviteMsg(u,fn));
   toast('Invitation créée : donnez le code entreprise et le PIN provisoire séparément');
 }
@@ -1640,15 +1678,16 @@ async function joinFinish(F){
   const inv=p.invite;let pj;
   try{pj=JSON.parse(dec.decode(await aesD(await kdf(F.tmp,b64d(inv.salt)),inv.p)))}catch(e){throw new Error('PIN provisoire incorrect')}
   if(HDR&&HDR.users&&HDR.users.length)throw new Error('Ce téléphone contient déjà une entreprise : un seul dossier par téléphone');
+  let fk=null;if(inv.fk){try{fk=dec.decode(await aesD(await kdf(F.tmp,b64d(inv.salt)),inv.fk))}catch(e){fk=null}}
   D=emptyD();let rep;
-  try{rep=await merge(p.D,true)}catch(e){D=null;throw e}
+  try{rep=await merge(await openD(p,fk),true)}catch(e){D=null;throw e}
   const u=byId('users',inv.uid);if(!u||!u.keys.some(k=>k.kid===inv.kid)||u.actif===false){D=null;throw new Error('Invitation non reconnue par le gérant')}
   const root=rep.root||D.users.find(x=>x.role==='Gérant');
   const dev=uid(),raw=rnd(32),salt=rnd(16),kek=await kdf(F.pin,salt);
   DEK=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
   PRIV=await crypto.subtle.importKey('jwk',pj,ECP,false,['sign']);KID=inv.kid;ME=u.id;
   HDR={v:2,dev,company:D.settings.nom,users:[{id:u.id,nom:u.nom,salt:b64e(salt),w:await aesE(kek,raw),p:await aesE(kek,enc.encode(JSON.stringify(pj))),kid:inv.kid,fails:0}],data:null};
-  LOC={pass:F.pass,code:inv.code,chain:{seq:0,h:'0'}};SESSION_RAW=raw;SESSION_PJ=pj;
+  LOC={pass:F.pass,code:inv.code,chain:{seq:0,h:'0'}};if(fk)LOC.fk=fk;FKEY=null;SESSION_RAW=raw;SESSION_PJ=pj;
   await audit('adhésion','users',u.id,u.nom+' rejoint ('+inv.code+')');await saveNow();UI.lastUser=ME;saveUI();JOIN=null;closeSheet();render();
   openSheet(`<h2>Bienvenue, ${esc(u.nom)}</h2><p>Vous avez rejoint <b>${esc(D.settings.nom)}</b> avec le rôle <b>${esc(u.role)}</b>.</p><p>Vérifiez avec le gérant que l'empreinte de sa clé est bien :</p><p class="fp">${esc(fpr(root.keys[0].kid))}</p>${rep.rej.length?`<p class="neg small">${rep.rej.length} élément(s) du fichier ont été refusés (signature ou droits).</p>`:''}<div class="btns"><button class="pr" data-act="close">Commencer</button></div>`);
 }
@@ -1676,6 +1715,7 @@ function alertes(){
   for(const [c,l] of TRESO.filter(t=>t[3]!=='CA')){if(!posted().some(e=>e.lines.some(x=>x.c===c)))continue;const last=live(D.recs).filter(r=>r.compte===c).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!last||last.date<addDays(t,-35))a.push(['o',`${l} : aucun rapprochement bancaire depuis ${last?dfr(last.date):'le début'}`,'etats'])}
   if(t.slice(5,7)==='12'&&live(D.assets).some(x=>x.st==='V'&&+x.duree>0)&&!posted().some(e=>e.src?.type==='dotation'&&e.src.ref==t.slice(0,4)&&!isReversed(e.id)))a.push(['o','Dotations aux amortissements '+t.slice(0,4)+' à générer','stocks']);
   if(SRV()&&SYNC.err)a.push(['r','Synchronisation serveur en erreur : '+esc(SYNC.err),'reglages']);
+  if(finOn()&&!(LOC&&LOC.fk)&&!NOFIN.includes(role()))a.push(['r','Données financières protégées : importez votre fichier de clé (Réglages › Sécurité). Vos saisies financières ne sont pas envoyées en attendant.','reglages']);
   for(const b of live(D.bandes).filter(b=>b.statut!=='Clôturée')){const s=bandeStats(b);if(s.lastM&&s.init&&s.lastM[1]/s.init>0.01&&s.lastM[0]>=addDays(t,-2))a.push(['r',`${esc(b.nom)} : mortalité de ${fmtQ(s.lastM[1])} sujets le ${dfr(s.lastM[0])} (plus de 1 %)`,'activites']);if(s.age>(+b.duree||42)+7)a.push(['o',`${esc(b.nom)} a ${s.age} jours : au-delà de la durée prévue`,'activites'])}
   {const myLate=live(D.tasks).filter(x=>x.resp===ME&&(+x.av||0)<100&&x.fin<t);if(myLate.length)a.push(['r',`${myLate.length} tâche(s) qui vous sont attribuées sont en retard`,'projets'])}
   if(isAdmin()){const w=live(D.entries).filter(e=>e.st==='B'&&needs2(e)&&!approvers(e).includes(ME));if(w.length)a.push(['r',`${w.length} paiement(s) au-delà du seuil attendent votre validation`,'saisir'])}
@@ -2154,7 +2194,7 @@ function reglages(){
     <h3>Synchronisation automatique par serveur</h3>${srvPanel()}`,
   securite:()=>langSel()+themeSel()+`<p>Connecté : <b>${esc(meU().nom)}</b> (${esc(role())}). Empreinte de votre clé : <span class="fp">${esc(fpr(KID))}</span></p>
     <div class="btns"><button data-act="changePin">Changer mon PIN</button><button class="ghost" data-act="lockNow">Verrouiller maintenant</button></div>
-    <ul class="small muted"><li>Données chiffrées sur le téléphone (AES-256-GCM), clé protégée par votre PIN (PBKDF2, ${ITER.toLocaleString('fr-FR')} itérations).</li><li>Chaque saisie est signée avec votre clé personnelle (ECDSA P-256).</li><li>Verrouillage automatique après 5 minutes d'inactivité. Blocage progressif après 5 PIN erronés.</li><li>Les fichiers échangés sont chiffrés et authentifiés avec le code entreprise.</li></ul>${waPanel()}`,
+    <ul class="small muted"><li>Données chiffrées sur le téléphone (AES-256-GCM), clé protégée par votre PIN (PBKDF2, ${ITER.toLocaleString('fr-FR')} itérations).</li><li>Chaque saisie est signée avec votre clé personnelle (ECDSA P-256).</li><li>Verrouillage automatique après 5 minutes d'inactivité. Blocage progressif après 5 PIN erronés.</li><li>Les fichiers échangés sont chiffrés et authentifiés avec le code entreprise.</li></ul>${waPanel()}${finPanel()}`,
   users:()=>`<table class="stack"><thead><tr><th>Nom</th><th>Poste (organigramme)</th><th>Rôle</th><th>Appareils</th><th></th></tr></thead><tbody>${live(D.users).map(u=>{const e=empOfUser(u.id),p=e&&byId('postes',e.posteId),sg=roleRisk(u,p);return `<tr><td><b>${esc(u.nom)}</b>${u.actif===false?' <span class="tag r">Retiré</span>':''}</td><td>${p?esc(p.intitule):e?'<i class="muted">sans poste</i>':'<i class="muted">fiche employé non reliée</i>'}</td><td>${esc(roleName(u.role))}${sg?`<br><span class="tag y">conseillé : ${esc(sg)}</span>`:''}</td><td>${u.keys.filter(k=>!k.rev).map(k=>esc(k.code)).join(', ')||'—'}</td><td><button class="ghost" data-act="user" data-id="${esc(u.id)}">Gérer</button></td></tr>`}).join('')}</tbody></table>
     <p class="small muted">Le poste vient de l'organigramme, par la fiche employé reliée au compte (Paie › Employés › Compte utilisateur). « Conseillé » signale un rôle qui ne correspond pas au poste occupé ; à vous de décider.</p>
     <div class="btns"><button class="pr" data-act="user">+ Ajouter un collaborateur</button></div>
@@ -3513,7 +3553,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612021035',APP_NEWS=[["Montants masqués aussi dans les fiches pour les rôles sans accès aux finances", "activites", {}, ""], ["Comptable : coffre réservé au gérant ; pas de validation ni de paiement de son propre salaire ni d'un salaire qu'il vient de fixer", "paie", {}, ""], ["Taux de réalisation : seule la valeur actuelle, sans fausse courbe", "accueil", {}, ".kp5"]];
+const APP_BUILD='202612021120',APP_NEWS=[["Correctif : photos des employés, photo du gérant, fiches de poste longues et coffre se synchronisent enfin sur tous les téléphones", "organisation", {}, ""], ["Protection des données financières : à activer par le gérant dans Réglages › Sécurité", "reglages", {"reg": "securite"}, ""], ["Les ouvriers et l'avocat ne reçoivent plus la comptabilité, la paie ni les factures sur leur téléphone", "reglages", {"reg": "securite"}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -3616,7 +3656,7 @@ function galerie(ref){const ids=jrRefs(ref),ps=live(D.photos).filter(p=>p.ref&&i
 /* ---------- Organisation : départements, postes, organigramme ---------- */
 const PCAT=['Direction','Cadre','Agent de maîtrise','Employé','Ouvrier','Stagiaire'];
 function deptTree(){const ds=live(D.depts).sort((a,b)=>(+a.ordre||0)-(+b.ordre||0)||a.nom.localeCompare(b.nom));const kids=p=>ds.filter(d=>(d.parent||'')===(p||''));return {ds,kids}}
-function posteHolders(pid){return live(D.emps).filter(e=>e.actif!==false&&e.posteId===pid)}
+function posteHolders(pid){return empsPub().filter(e=>e.actif!==false&&e.posteId===pid)}
 function avatar(e,sz){sz=sz||40;return e&&e.photo?`<img src="${e.photo}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;flex:none">`:`<span style="width:${sz}px;height:${sz}px;border-radius:50%;background:var(--pn);border:1px solid var(--ln);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--ink);font-size:${Math.round(sz/2.6)}px;flex:none">${esc(((e&&e.nom)||'?').split(' ').map(x=>x[0]).slice(0,2).join(''))}</span>`}
 function orgView(){const v=sub.orv||'org',can=perm('rh');
   return `<h2>Organisation</h2><div class="seg">${[['org','Organigramme'],['dep','Départements'],['pos','Fiches de poste'],['emp','Personnel']].map(([k,l])=>`<button class="${v===k?'on':''}" data-act="sub" data-k="orv" data-v="${k}">${l}</button>`).join('')}</div>`+
@@ -3664,7 +3704,7 @@ function depsView(){const {ds}=deptTree(),can=perm('rh');
   return `${can?'<div class="btns"><button class="pr" data-act="depForm2">+ Département</button></div>':''}${ds.map(d=>{const ps=live(D.postes).filter(p=>p.dept===d.id),n=ps.reduce((s,p)=>s+posteHolders(p.id).length,0);return `<div class="card" data-act="depOpen" data-id="${esc(d.id)}" style="cursor:pointer;border-left:5px solid ${d.couleur||'var(--ac)'}"><div class="top"><b>${esc(d.nom)}</b><span class="small muted">${ps.length} poste(s) · ${n} personne(s)</span></div><div class="small muted">${d.parent?'Rattaché à '+esc((byId('depts',d.parent)||{}).nom||''):'Niveau direction'}</div><p class="small" style="margin:6px 0 0">${esc((d.mission||'').slice(0,180))}${(d.mission||'').length>180?'…':''}</p></div>`}).join('')}`}
 function postesView(){const can=perm('rh'),ps=live(D.postes).sort((a,b)=>((byId('depts',a.dept)||{}).nom||'').localeCompare((byId('depts',b.dept)||{}).nom||'')||PCAT.indexOf(a.cat)-PCAT.indexOf(b.cat));
   return `${can?'<div class="btns"><button class="pr" data-act="posteForm">+ Fiche de poste</button></div>':''}${ps.map(p=>{const hs=posteHolders(p.id);return `<div class="card" data-act="posteOpen" data-id="${esc(p.id)}" style="cursor:pointer"><div class="top"><b>${esc(p.intitule)}</b><span class="tag">${esc(p.cat)}</span></div><div class="small muted">${esc((byId('depts',p.dept)||{}).nom||'')}${p.sup?' · rend compte à '+esc((byId('postes',p.sup)||{}).intitule||''):''} · ${hs.length?hs.map(e=>esc(e.nom)).join(', '):'vacant'}</div></div>`}).join('')}`}
-function persView(){const es=live(D.emps).filter(e=>e.actif!==false).sort((a,b)=>a.nom.localeCompare(b.nom));
+function persView(){const es=empsPub().filter(e=>e.actif!==false).sort((a,b)=>a.nom.localeCompare(b.nom));
   return `<div class="agrid">${es.map(e=>{const p=byId('postes',e.posteId);return `<div class="acard" data-act="emp" data-id="${esc(e.id)}" style="display:flex;gap:12px;align-items:center">${avatar(e,56)}<div><b>${esc(e.nom)}</b><div class="small muted">${esc(p?p.intitule:e.poste||'Poste à préciser')}</div><div class="small muted">${esc(p?((byId('depts',p.dept)||{}).nom||''):'')}${e.tel?' · '+esc(e.tel):''}</div></div></div>`}).join('')}</div>${!es.length?'<p class="muted">Ajoutez vos employés dans Paie › Employés.</p>':''}`}
 function depForm2(id){const d=id?byId('depts',id):{id:'',nom:'',code:'',parent:'',mission:'',resp:'',couleur:'#1d4f91',ordre:10};
   openSheet(`<h2>${id?'Modifier le département':'Nouveau département'}</h2><form id="fdept" data-id="${esc(d.id)}"><div class="row2"><label class="f">Nom<input name="nom" value="${esc(d.nom)}" required maxlength="80"></label><label class="f">Code<input name="code" value="${esc(d.code||'')}" maxlength="10" placeholder="DAF"></label></div>
@@ -4417,7 +4457,7 @@ async function snapBackup(force){
   if(!force&&LOC.lastSnap&&NOW()-LOC.lastSnap<7*864e5)return false;
   BK.busy=true;
   try{if(!LOC.tok)LOC.tok=b64e(rnd(24));const nb=COLL.reduce((s,c)=>s+live(D[c]||[]).length,0);
-    const payload=await packFile('backup',{D:{...D},from:meU().nom,at:NOW()},LOC.pass);
+    const payload=await packFile('backup',{...await packD(),from:meU().nom,at:NOW()},LOC.pass);
     await srvFetch('mgc_backups',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({company:D.settings.cr,device:HDR.dev,by_name:meU().nom,payload,nb,owner_hash:await sha(LOC.tok),read_hash:await readHash()})});
     LOC.lastSnap=NOW();BK.err='';BK.list=null;scheduleSave();await audit('sauvegarde serveur','*','*',nb+' éléments');return true}
   catch(e){BK.err=/404|PGRST205|mgc_backups/.test(e.message)?'table des sauvegardes absente : exécutez le script SQL ci-dessous dans Supabase':e.message;throw new Error('Sauvegarde serveur impossible : '+BK.err)}
@@ -5070,7 +5110,7 @@ async function srvFetch(path,opt={}){const s=SRV();if(!s)throw new Error('Serveu
   if(!r.ok){let t='';try{t=(await r.json()).message||''}catch(e){}throw new Error('Serveur '+r.status+(t?' : '+t:''))}return r}
 async function push(){
   if(!SRV()||!D||!navigator.onLine||SYNC.busy)return;SYNC.busy=true;
-  try{if(!LOC.tok)LOC.tok=b64e(rnd(24));const payload=await packFile('sync',{D:{...D},from:meU().nom,at:NOW()},LOC.pass);
+  try{if(!LOC.tok)LOC.tok=b64e(rnd(24));const payload=await packFile('sync',{...await packD(),from:meU().nom,at:NOW()},LOC.pass);
     await srvFetch('mgc_sync?on_conflict=company,device',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({company:D.settings.cr,device:HDR.dev,payload,owner_hash:await sha(LOC.tok),read_hash:await readHash(),updated_at:new Date().toISOString()})});
     LOC.lastPush=NOW();SYNC.err='';scheduleSave();setTimeout(()=>snapBackup().catch(e=>console.warn(e)),4000)}
   finally{SYNC.busy=false}
@@ -5082,8 +5122,8 @@ async function pull(manual){
     const rows=await r.json();if(!rows.length){LOC.lastSync=NOW();SYNC.err='';return}
     if(busy){if(!manual)return;for(let i=0;i<50&&busy;i++)await new Promise(z=>setTimeout(z,200));if(busy)return}
     own=true;busy=true;
-    for(const row of rows){n++;try{const {p}=await unpackFile(row.payload,LOC.pass);const rep=await merge(p.D||{},false);acc+=rep.acc;rej+=rep.rej.length}catch(e){rej++}LOC.lastPull=row.updated_at}
-    LOC.lastSync=NOW();SYNC.err='';
+    for(const row of rows){n++;try{const {p}=await unpackFile(row.payload,LOC.pass);const rep=await merge(await openD(p),false);acc+=rep.acc;rej+=rep.rej.length}catch(e){rej++}LOC.lastPull=row.updated_at}
+    LOC.lastSync=NOW();SYNC.err='';finPurge();
     if(acc||rej)await audit('synchronisation serveur','*','*',`${n} appareil(s) : ${acc} reçus, ${rej} refusés`);
     scheduleSave();
   }finally{SYNC.busy=false;if(own)busy=false}
@@ -5161,7 +5201,7 @@ document.addEventListener('click',ev=>{
     waForm:()=>waForm(b.dataset.v==='on'),
     bkNow:async()=>{toast('Copie en cours…');await snapBackup(true);render();toast('Copie chiffrée déposée sur le serveur')},
     bkList:async()=>bkListView(await bkList()),
-    bkTest:async()=>{const b=await bkPayload(id);const {p}=await unpackFile(b.payload,LOC.pass);await showCheck(p,'Copie serveur du '+new Date(b.created_at).toLocaleString('fr-FR'))},
+    bkTest:async()=>{const b=await bkPayload(id);const {p}=await unpackFile(b.payload,LOC.pass);await showCheck({...p,D:await openD(p)},'Copie serveur du '+new Date(b.created_at).toLocaleString('fr-FR'))},
     bkGet:async()=>{const b=await bkPayload(id);download(`MupGlobal-ERP_sauvegarde_${String(b.created_at).slice(0,10)}.mgc`,b.payload,'application/json');toast('Fichier téléchargé : importez-le pour restaurer')},
     shareDoc:()=>{const t=docText(byId('docs',id));if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(()=>toast('Texte copié'),()=>toast('Copie impossible'))},
     tiers:()=>tiersForm(id),item:()=>itemForm(id),move:()=>moveForm(k),
@@ -5226,6 +5266,7 @@ document.addEventListener('click',ev=>{
     jvOk:()=>jvSet(id,'Validé').catch(e=>toast(e.message)),jvKo:()=>jvSet(id,'À reprendre').catch(e=>toast(e.message)),empFiche:()=>empFiche(id),
     vaultNew:async()=>{const a=window.prompt('Choisissez le code du coffre confidentiel (8 caractères au moins). Il n\'est jamais enregistré : sans lui, les données du coffre sont illisibles.');if(!a)return;const b2=window.prompt('Retapez le code du coffre');if(a!==b2)return toast('Les deux codes diffèrent');await vaultSet(a);render();toast('Coffre créé : donnez ce code uniquement aux personnes autorisées')},
     vdel:async()=>{if(!ask('Supprimer définitivement cet élément ?'))return;await vcommit(k,{...(VC[k][id]),del:true},'suppression',k);closeSheet();render()},
+    finActivate:()=>finActivate(),finKeyFile:()=>finKeyFile(id),
     posteNom:async()=>{const eid=($('#pnomEmp')||{}).value;if(!eid)throw new Error('Choisissez un employé');const e=JSON.parse(JSON.stringify(byId('emps',eid))),p=byId('postes',id),old=e.posteId&&byId('postes',e.posteId);if(old&&!ask(e.nom+' occupe actuellement le poste « '+old.intitule+' ». Le nommer plutôt à « '+p.intitule+' » ?'))return;
   const occ=posteHolders(id).filter(x=>x.id!==eid);if(isHeadPoste(p)&&occ.length){if(!ask('« '+p.intitule+' » est un poste à titulaire unique, occupé par '+occ.map(x=>x.nom).join(', ')+'. Nommer '+e.nom+' à sa place ? '+(occ.length>1?'Ils seront retirés':'Il ou elle sera retiré(e)')+' de ce poste et restera dans le personnel.'))return;for(const o of occ){const x=JSON.parse(JSON.stringify(o));x.posteId='';await commit('emps',x,'retrait du poste',x.nom+' (remplacé(e) par '+e.nom+')')}}
   e.posteId=id;e.poste=p.intitule.slice(0,80);await commit('emps',e,'nomination',e.nom+' → '+p.intitule);
@@ -5319,8 +5360,9 @@ document.addEventListener('change',e=>{
   if(t.id==='empph'&&t.files[0]){fileToJpeg(t.files[0],220,0.72).then(o=>{const b=new Blob([o.a],{type:'image/jpeg'}),fr=new FileReader();fr.onload=()=>{$('#fe [name=photo]').value=fr.result;const av=t.closest('div').querySelector('img,span');if(av)av.outerHTML=`<img src="${fr.result}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">`};fr.readAsDataURL(b)}).catch(e=>toast(e.message))}
   if((t.id==='logo'||t.id==='sig')&&t.files[0])imgToData(t.files[0],400,d=>run(async()=>{const s=JSON.parse(JSON.stringify(D.settings));s[t.id==='logo'?'logo':'signature']=d;await commitSettings(s,t.id==='logo'?'logo':'signature','');render();toast('Image enregistrée')}));
   if(t.id==='bpimp'&&t.files[0]){const fl=t.files[0];t.value='';fl.arrayBuffer().then(buf=>run(async()=>{toast('Lecture et vérification du fichier…');await bpImport(buf,fl.name)}));}
-  if(t.id==='bkt'&&t.files[0]){const nm=t.files[0].name,r=new FileReader();r.onload=()=>run(async()=>{const {p}=await unpackFile(r.result,LOC.pass);await showCheck(p,'Fichier '+nm)});r.readAsText(t.files[0]);t.value=''}
+  if(t.id==='bkt'&&t.files[0]){const nm=t.files[0].name,r=new FileReader();r.onload=()=>run(async()=>{const {p}=await unpackFile(r.result,LOC.pass);await showCheck({...p,D:await openD(p)},'Fichier '+nm)});r.readAsText(t.files[0]);t.value=''}
   if(t.id==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>run(()=>importSync(r.result));r.readAsText(t.files[0])}
+  if(t.id==='fkf'&&t.files[0]){const r=new FileReader();r.onload=()=>run(()=>finKeyImport(r.result));r.readAsText(t.files[0]);t.value=''}
   if(t.id==='joinFile'&&t.files[0]){const r=new FileReader();r.onload=()=>run(()=>joinStart(r.result));r.readAsText(t.files[0])}
 });
 async function saveManual(f,F,st){
