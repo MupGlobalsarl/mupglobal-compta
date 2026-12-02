@@ -1667,11 +1667,26 @@ async function makeInvite(userId,tmpPin){
 /* ---------- Mes appareils : un même utilisateur sur son téléphone, son PC, sa tablette ---------- */
 function myDevs(){const u=meU();if(!u)return [];const by={};for(const l of D.log){if(!l.kid||!u.keys.some(k=>k.kid===l.kid))continue;const o=by[l.dev]||(by[l.dev]={dev:l.dev,kid:l.kid,last:0,first:Infinity});o.last=Math.max(o.last,l.at||0);o.first=Math.min(o.first,l.at||0)}
   if(!by[HDR.dev])by[HDR.dev]={dev:HDR.dev,kid:KID,last:NOW(),first:NOW()};return Object.values(by).sort((a,b)=>a.first-b.first)}
+/* ---------- Retirer l'entreprise de cet appareil (changement de compte, appareil prêté, vendu ou remplacé) ---------- */
+function lastLocalChange(){let m=0;for(const c of COLL)for(const r of D[c]||[])if(r.dev===HDR.dev&&c!=='log'&&(r.upd||0)>m)m=r.upd;return m}
+async function leaveDevice(){if(DEMO)throw new Error('Indisponible en démonstration');const u=meU(),h=HDR.users.find(x=>x.id===ME);
+  if(isGerant()){const others=gerantsActifs().flatMap(g=>(g.keys||[]).filter(k=>!k.rev&&k.kid!==KID&&D.log.some(l=>l.kid===k.kid)));if(!others.length)throw new Error('Cet appareil est le seul appareil gérant en service : ajoutez d\'abord un autre de vos appareils (Mes appareils), sinon plus personne ne pourrait gérer l\'entreprise.')}
+  if(!ask('Retirer l\'entreprise de cet appareil ?\n\nVos saisies seront d\'abord envoyées, puis toutes les données de MupGlobal ERP seront effacées de cet appareil. Vous pourrez ensuite le relier à nouveau avec « Rejoindre l\'entreprise ». Les autres applications ne sont pas touchées.'))return;
+  const pin=window.prompt('Tapez votre PIN pour confirmer');if(pin===null)return;try{await aesD(await kdf(pin,b64d(h.salt)),h.w)}catch(e){throw new Error('Code PIN incorrect')}
+  await audit('retrait de l\'appareil','users',ME,u.nom+' retire l\'entreprise de l\'appareil '+(LOC.code||'')).catch(()=>{});
+  const last=lastLocalChange();
+  if(SRV()){if(!navigator.onLine)throw new Error('Pas d\'internet : connectez-vous pour envoyer vos saisies avant de retirer l\'appareil');
+    if(isGerant()){const x=JSON.parse(JSON.stringify(u)),k=x.keys.find(k=>k.kid===KID);if(k&&!k.rev){k.rev=NOW()+1000;await commit('users',x,'révocation appareil','',{noAudit:true})}}
+    await saveNow();for(let i=0;i<40&&SYNC.busy;i++)await new Promise(z=>setTimeout(z,250));await push();
+    if(SYNC.err||!(LOC.lastPush>=Math.max(last,lastLocalChange())))throw new Error('L\'envoi de vos saisies n\'a pas abouti'+(SYNC.err?' ('+SYNC.err+')':'')+' : rien n\'a été effacé. Réessayez quand la connexion sera bonne.')}
+  else if(!(LOC.lastExport>=last)){await exportSync();throw new Error('Sans serveur, vos saisies doivent partir par fichier : envoyez le fichier qui vient d\'être créé à un autre appareil, faites-le importer, puis recommencez. Rien n\'a été effacé.')}
+  wipeDevice('<h2>Appareil libéré</h2><p>Les données de l\'entreprise ont été effacées de cet appareil, après envoi de vos saisies.</p><p>Pour le relier de nouveau : ouvrez l\'application et touchez « Rejoindre l\'entreprise ».</p><p><a href="'+location.pathname+'" style="display:inline-block;margin-top:12px;padding:10px 18px;background:#1565d8;color:#fff;border-radius:10px;text-decoration:none">Continuer</a></p>')}
 function myDevPanel(){const u=meU();if(!u||DEMO)return '';const L=myDevs(),code=k=>(u.keys.find(x=>x.kid===k)||{}).code||'?',on=!!SRV();
   return `<h3>Mes appareils</h3><p class="small">Utilisez l'application avec <b>le même compte</b> sur votre téléphone, votre ordinateur ou votre tablette : chaque appareil voit les mêmes données et ce que vous saisissez sur l'un arrive sur les autres.</p>
   <table class="stack"><thead><tr><th>Appareil</th><th>Dernière activité</th><th></th></tr></thead><tbody>${L.map((d,i)=>`<tr><td><b>Appareil ${esc(code(d.kid))}${L.filter(x=>x.kid===d.kid).length>1?'-'+(L.filter(x=>x.kid===d.kid).indexOf(d)+1):''}</b></td><td>${d.last?esc(new Date(d.last).toLocaleString('fr-FR')):'—'}</td><td>${d.dev===HDR.dev?'<span class="tag g">Cet appareil</span>':''}</td></tr>`).join('')}</tbody></table>
   <div class="btns"><button class="pr" data-act="myDevAdd">+ Ajouter un de mes appareils</button>${on?'<button data-act="syncNow">Synchroniser maintenant</button>':''}</div>
-  <p class="small muted">${on?'Avec le serveur, vos appareils se synchronisent tout seuls dès qu\'ils ont internet (envoi 15 secondes après une saisie, réception chaque minute).':'Sans serveur, synchronisez vos appareils par fichier : Réglages › Synchronisation › « Envoyer mes données » sur l\'un, « Importer un fichier » sur l\'autre.'} Un appareil perdu se bloque dans Réglages › Utilisateurs (par le gérant).</p>`}
+  <p class="small muted">${on?'Avec le serveur, vos appareils se synchronisent tout seuls dès qu\'ils ont internet (envoi 15 secondes après une saisie, réception chaque minute).':'Sans serveur, synchronisez vos appareils par fichier : Réglages › Synchronisation › « Envoyer mes données » sur l\'un, « Importer un fichier » sur l\'autre.'} Un appareil perdu se bloque dans Réglages › Utilisateurs (par le gérant).</p>
+  <h3>Retirer l'entreprise de cet appareil</h3><p class="small">Pour changer de compte, prêter, vendre ou remplacer cet appareil : vos saisies sont d'abord envoyées, puis seules les données de MupGlobal ERP sont effacées. Les autres applications ne sont pas touchées.</p><div class="btns"><button class="dg" data-act="leaveDev">Retirer l'entreprise de cet appareil</button></div>`}
 async function myDevAdd(){const u=meU();const pin=window.prompt('Choisissez un PIN provisoire (6 chiffres ou plus) pour votre nouvel appareil. Vous le taperez sur cet appareil avec le code entreprise.');if(pin===null)return;if(!/^\d{6,}$/.test(pin))throw new Error('PIN provisoire : 6 chiffres ou plus');
   if(isGerant())return makeInvite(ME,pin);
   if(!SESSION_PJ)throw new Error('Verrouillez puis rouvrez l\'application, et recommencez');
@@ -2135,8 +2150,8 @@ async function empEnd(id,F){const e0=byId('emps',id);if(!perm('paie'))throw new 
   closeSheet();render();schedulePush();toast(e.nom+' : contrat terminé'+(block?', accès bloqué':''))}
 /* Un appareil dont l'utilisateur est retiré, ou dont la clé est révoquée, efface les données de l'entreprise. */
 const revokedMe=()=>{const u=meU();if(!u)return false;const k=(u.keys||[]).find(x=>x.kid===KID);return u.del||u.actif===false||!!(k&&k.rev)};
-function wipeDevice(){try{localStorage.removeItem(SKEY);localStorage.removeItem(UIKEY);indexedDB.deleteDatabase('mgc-photos')}catch(e){}
-  D=null;LOC=null;DEK=null;PRIV=null;ME=null;HDR=null;document.body.innerHTML='<div style="font-family:sans-serif;max-width:480px;margin:60px auto;padding:20px;text-align:center"><h2>Accès retiré</h2><p>Le gérant a retiré votre accès à l\'application de l\'entreprise. Les données de l\'entreprise ont été effacées de cet appareil.</p></div>'}
+function wipeDevice(msg){try{localStorage.removeItem(SKEY);localStorage.removeItem(UIKEY);indexedDB.deleteDatabase('mgc-photos')}catch(e){}
+  D=null;LOC=null;DEK=null;PRIV=null;ME=null;HDR=null;document.body.innerHTML='<div style="font-family:sans-serif;max-width:480px;margin:60px auto;padding:20px;text-align:center">'+(msg||'<h2>Accès retiré</h2><p>Le gérant a retiré votre accès à l\'application de l\'entreprise. Les données de l\'entreprise ont été effacées de cet appareil.</p>')+'</div>'}
 function slipForm(id){
   const mois=sub.mois||today().slice(0,7);
   const s=id?byId('slips',id):{id:'',mois,emp:'',base:0,primes:0,indem:0,ipr:0,avance:0,st:'B'};
@@ -3596,7 +3611,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612021153',APP_NEWS=[["Mes appareils : utilisez le même compte sur votre téléphone, votre ordinateur et votre tablette (Réglages › Sécurité)", "reglages", {"reg": "securite"}, ""], ["Les appareils d'une même personne se synchronisent automatiquement par le serveur", "reglages", {"reg": "securite"}, ""]];
+const APP_BUILD='202612021207',APP_NEWS=[["Retirer l'entreprise de cet appareil : vos saisies sont envoyées puis seules les données de MupGlobal ERP sont effacées (Réglages › Sécurité)", "reglages", {"reg": "securite"}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -5309,7 +5324,7 @@ document.addEventListener('click',ev=>{
     jvOk:()=>jvSet(id,'Validé').catch(e=>toast(e.message)),jvKo:()=>jvSet(id,'À reprendre').catch(e=>toast(e.message)),empFiche:()=>empFiche(id),
     vaultNew:async()=>{const a=window.prompt('Choisissez le code du coffre confidentiel (8 caractères au moins). Il n\'est jamais enregistré : sans lui, les données du coffre sont illisibles.');if(!a)return;const b2=window.prompt('Retapez le code du coffre');if(a!==b2)return toast('Les deux codes diffèrent');await vaultSet(a);render();toast('Coffre créé : donnez ce code uniquement aux personnes autorisées')},
     vdel:async()=>{if(!ask('Supprimer définitivement cet élément ?'))return;await vcommit(k,{...(VC[k][id]),del:true},'suppression',k);closeSheet();render()},
-    finActivate:()=>finActivate(),myDevAdd:()=>myDevAdd(),empEnd:()=>empEndForm(id),finKeyFile:()=>finKeyFile(id),
+    finActivate:()=>finActivate(),myDevAdd:()=>myDevAdd(),leaveDev:()=>leaveDevice(),empEnd:()=>empEndForm(id),finKeyFile:()=>finKeyFile(id),
     posteNom:async()=>{const eid=($('#pnomEmp')||{}).value;if(!eid)throw new Error('Choisissez un employé');const e=JSON.parse(JSON.stringify(byId('emps',eid))),p=byId('postes',id),old=e.posteId&&byId('postes',e.posteId);if(old&&!ask(e.nom+' occupe actuellement le poste « '+old.intitule+' ». Le nommer plutôt à « '+p.intitule+' » ?'))return;
   const occ=posteHolders(id).filter(x=>x.id!==eid);if(isHeadPoste(p)&&occ.length){if(!ask('« '+p.intitule+' » est un poste à titulaire unique, occupé par '+occ.map(x=>x.nom).join(', ')+'. Nommer '+e.nom+' à sa place ? '+(occ.length>1?'Ils seront retirés':'Il ou elle sera retiré(e)')+' de ce poste et restera dans le personnel.'))return;for(const o of occ){const x=JSON.parse(JSON.stringify(o));x.posteId='';await commit('emps',x,'retrait du poste',x.nom+' (remplacé(e) par '+e.nom+')')}}
   e.posteId=id;e.poste=p.intitule.slice(0,80);await commit('emps',e,'nomination',e.nom+' → '+p.intitule);
