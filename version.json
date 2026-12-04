@@ -1,1 +1,1 @@
-{"build": "202612042015", "ver": "4", "notes": ["Supprimer un ancien employé ayant des bulletins validés : il est retiré des listes et archivé, ses bulletins restent dans les comptes"]}
+{"build": "202612042231", "ver": "4", "notes": ["Chacun ne voit plus que ses propres projets (responsable, tâche confiée ou rapport) ; DG et comptable voient tout", "Accueil et barre du bas : seuls les modules autorisés au rôle sont affichés"]}

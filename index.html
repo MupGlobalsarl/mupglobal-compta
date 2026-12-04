@@ -28,7 +28,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 header h1{font-size:17px;margin:0;font-weight:800;flex:1;line-height:1.2}
 header h1 small{display:block;font-weight:600;font-size:13px;color:var(--sl)}
 main{padding:16px max(4vw,14px) 110px;max-width:1240px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg);border-top:1px solid var(--ln);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom)}
 body.locked nav,body.locked header .hb{display:none}
 nav button{background:none;border:0;color:var(--sl);font:600 12px Manrope,sans-serif;padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;cursor:pointer;border-radius:0}
 nav button svg{width:22px;height:22px}
@@ -213,7 +213,8 @@ nav{background:var(--card);box-shadow:0 -4px 16px rgba(16,24,40,.08);border-top:
 .scroll>table,table.stack{background:var(--card);border-radius:10px}
 .hero{border-radius:14px;background:linear-gradient(120deg,#ffd84a,#ffe78a)}
 .tag{border-radius:999px;padding:1px 9px}
-body.nofin nav{grid-template-columns:repeat(4,minmax(0,1fr))}body.nofin nav [data-go=saisir],body.nofin nav [data-go=factures]{display:none}
+body.nofin nav [data-go=saisir],body.nofin nav [data-go=factures]{display:none}
+nav>button[hidden]{display:none!important}
 .welc{background:linear-gradient(120deg,#0b2240,#123c69 60%,#1d5a96);color:#fff;border-radius:16px;padding:16px;margin:0 0 18px;box-shadow:0 8px 24px rgba(11,34,64,.25)}
 .welc .wh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .welc .wd{font-size:13px;color:#b8c8da;text-transform:capitalize}.welc .wt{font-size:24px;font-weight:800;line-height:1.15;margin-top:2px}.welc .ws{font-size:13px;color:#d5e0ec;margin-top:2px}
@@ -1162,7 +1163,7 @@ function homeInd(){const t=today(),act=projsActifs(),ind=[];const ps=act.map(p=>
   if(perm('etats')||perm('valider')){const fs=live(D.docs).filter(d=>d.type==='F'&&d.st!=='B');const tt=fs.reduce((a,d)=>a+docTot(d).ttc,0);if(tt>0)ind.push([100*(1-fs.reduce((a,d)=>a+Math.max(0,docDue(d)),0)/tt),'Encaissement']);if(fnOn()&&fs.length)ind.push([100*(1-fnMissing().length/fs.length),'Conformité'])}
   if(!ind.length)return '';return `<section class="hcard hind"><div class="hhd"><b>${ico('etats')}Indicateurs Clés</b><small>${ico('clock')||''}Mise à jour : ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small></div><div class="rings">${ind.slice(0,4).map(([v,l])=>ring(v,l)).join('')}</div></section>`}
 function mobHome(){const u=meU()||{},[k]=syncState(),on=k==='ok'||k==='loc';
-  const T=[['projets','Mes Projets','data-go="projets"'],['tasks','Mes Tâches','data-act="goMine"'],['factures','Mes Rapports','data-go="terrain"'],['wallet','Finance','data-side="h:fin"'],['users','RH','data-side="h:rh"'],['archives','Documents','data-go="archives"'],['robot','Assistant','data-side="assist"'],['reglages','Paramètres','data-go="reglages"'],['dots','Plus','data-go="plus"']];
+  const T=[['projets','Mes Projets','data-go="projets"'],['tasks','Mes Tâches','data-act="goMine"'],['factures','Mes Rapports','data-go="terrain"'],['wallet','Finance','data-side="h:fin"'],['users','RH','data-side="h:rh"'],['archives','Documents','data-go="archives"'],['robot','Assistant','data-side="assist"'],['reglages','Paramètres','data-go="reglages"'],['dots','Plus','data-go="plus"']].filter(([,,a])=>{const g=/data-go="([a-z]+)"/.exec(a),h=/data-side="h:([a-z]+)"/.exec(a);if(g)return VOK(g[1]);if(h)return (HUB[h[1]]||[0,[]])[1].some(v=>XOK[v]?XOK[v]():modOK(v));if(/assist/.test(a))return XOK.ia();return true});
   return `<section class="mprof"><span class="mav">${meAvatar(64)}</span><span class="mtx"><b>${esc(u.nom||'')}</b><small>${esc(roleName(role()))}</small><i class="onl ${on?'':'off'}">${on?'En ligne':'Hors ligne'}</i></span></section>
   <div class="mtiles">${T.map(([i,l,a])=>`<button ${a}>${ico(i)||ico('list')}<span>${l}</span></button>`).join('')}</div>
   <div class="mbanx"><img src="img/durable_haut.jpg" alt=""><b>Ensemble pour<br>un avenir meilleur</b></div>`}
@@ -2726,9 +2727,9 @@ function vTVA(){const y=EX();const rows=[];let tc=0,td=0;
 /* ============ RÉGLAGES, SÉCURITÉ, CLÔTURE, AUDIT ============ */
 function reglages(){
   const S=D.settings,adm=isAdmin(),ger=isGerant(),last=LOC.lastExport?new Date(LOC.lastExport).toLocaleString('fr-FR'):'jamais';
-  const t=sub.reg||'sync';
   const T={sync:'Synchronisation',securite:'Sécurité',users:'Utilisateurs',cloture:'Clôture',audit:'Audit',entreprise:'Entreprise'};
   const tabs=Object.entries(T).filter(([k])=>ger||['sync','securite','audit'].includes(k)&&(k!=='audit'||adm));
+  const t=tabs.some(([k])=>k===(sub.reg||'sync'))?(sub.reg||'sync'):'sync';
   return `<h2>Réglages</h2><div class="seg">${tabs.map(([k,l])=>`<button class="${k===t?'on':''}" data-act="sub" data-k="reg" data-v="${k}">${l}</button>`).join('')}</div>${({
   sync:()=>`<p>Chaque téléphone garde ses données chiffrées. Pour travailler à plusieurs, chacun envoie son <b>fichier chiffré</b> (WhatsApp, e-mail…) et l'autre l'importe. Chaque élément est vérifié : signature de son auteur, droits de son rôle, période ouverte. Ce qui ne passe pas est refusé et listé.</p>
     <p class="small muted">Dernier envoi depuis cet appareil : ${esc(last)}.</p>
@@ -3061,7 +3062,7 @@ function chStats(p){
   return {st,docs,facture,encaisse,mats,cStock,ops,mo:r2(mo),mat:r2(mat),dep:r2(dep),jours,cost,marge:r2(base-cost),tx:base?(base-cost)/base*100:0,devis:docs.filter(d=>d.type==='D')};
 }
 function elecView(pt){
-  const cs=live(D.projects).filter(p=>p.kind==='chantier'&&isPeint(p)===!!pt),v=sub.chv||'pipe',can=perm('chantiers')||perm('projets')||(pt&&perm('atelier'));
+  const cs=live(D.projects).filter(p=>p.kind==='chantier'&&isPeint(p)===!!pt&&pOK(p.id)),v=sub.chv||'pipe',can=perm('chantiers')||perm('projets')||(pt&&perm('atelier'));
   const open=cs.filter(p=>!['Clôturé','Prospect','Perdu'].includes(p.statut)),carnet=r2(cs.filter(p=>['Accepté','En cours','Réceptionné'].includes(p.statut)).reduce((s,p)=>s+Math.max(0,(+p.montant||0)-chStats(p).facture),0));
   let fact=0,cost=0;for(const p of cs){const s=chStats(p);fact+=s.facture;cost+=s.cost}
   const pros=cs.filter(p=>['Prospect','Devis envoyé'].includes(p.statut)).reduce((s,p)=>s+(+p.montant||0),0),won=cs.filter(p=>!['Prospect','Devis envoyé','Perdu'].includes(p.statut)).length,pond=r2(cs.filter(p=>['Prospect','Devis envoyé'].includes(p.statut)).reduce((s,p)=>s+(+p.montant||0)*CHPROB[p.statut]/100,0)),sent=cs.filter(p=>p.statut!=='Prospect').length;
@@ -4100,7 +4101,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612042015',APP_NEWS=[["Supprimer un ancien employé ayant des bulletins validés : il est retiré des listes et archivé, ses bulletins restent dans les comptes", "paie", {"paie": "E"}, ""]];
+const APP_BUILD='202612042231',APP_NEWS=[["Chacun ne voit plus que ses propres projets (responsable, tâche confiée ou rapport) ; DG et comptable voient tout", "projets", {}, ""], ["Accueil et barre du bas : seuls les modules autorisés au rôle sont affichés", "accueil", {}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
@@ -4531,7 +4532,7 @@ function oblForm(id){const o=id?VC.juri[id]:{k:'oblig',lib:'',per:'Mensuelle',ec
 const OBL_MODELE=[['Déclaration et paiement de l\'IPR retenu sur les salaires','Mensuelle'],['Cotisations CNSS, INPP et ONEM','Mensuelle'],['Déclaration de TVA','Mensuelle'],['Assemblée des associés : approbation des comptes (six mois après la clôture)','Annuelle'],['Dépôt des états financiers et de la déclaration fiscale annuelle','Annuelle'],['Renouvellement des assurances (véhicules, matériel, responsabilité civile)','Annuelle'],['Mise à jour du registre du commerce (RCCM) en cas de changement','Unique']];
 /* ---------- Suivi terrain : vue globale ---------- */
 function terrain(){const can=perm('suivi')||perm('projets'),t=today(),d=/^\d{4}-\d{2}-\d{2}$/.test(sub.tjd||'')?sub.tjd:'',js=live(D.journ).filter(j=>(!d||j.date===d)&&refOK(j.ref)).sort((a,b)=>b.date.localeCompare(a.date)||b.upd-a.upd).slice(0,60);
-  const done=new Set(live(D.journ).filter(j=>j.date===t).map(j=>j.ref.id)),open=live(D.projects).filter(p=>!['Clôturé','Terminé','Annulé','Perdu','Prospect','Devis envoyé'].includes(p.statut)&&p.debut<=t),miss=open.filter(p=>!jrRefs({t:'proj',id:p.id}).size||![...jrRefs({t:'proj',id:p.id})].some(x=>done.has(x)));
+  const done=new Set(live(D.journ).filter(j=>j.date===t).map(j=>j.ref.id)),open=live(D.projects).filter(p=>pOK(p.id)&&!['Clôturé','Terminé','Annulé','Perdu','Prospect','Devis envoyé'].includes(p.statut)&&p.debut<=t),miss=open.filter(p=>!jrRefs({t:'proj',id:p.id}).size||![...jrRefs({t:'proj',id:p.id})].some(x=>done.has(x)));
   return `<h2>Suivi terrain</h2><p class="muted">Chaque jour, les ouvriers et les chefs de projet envoient ce qui a été fait, avec les photos du site. La progression de chaque projet, tâche et activité se voit d'un coup d'œil.</p>
   ${can?`<div class="btns"><button class="pr" data-act="jrForm">+ Rapport du jour et photos</button></div>`:''}
   <div class="kpis"><div class="kpi"><div class="l">Rapports aujourd'hui</div><div class="v">${live(D.journ).filter(j=>j.date===t).length}</div></div><div class="kpi"><div class="l">Photos aujourd'hui</div><div class="v">${live(D.photos).filter(p=>p.date===t).length}</div></div><div class="kpi"><div class="l">Projets sans rapport du jour</div><div class="v ${miss.length?'neg':''}">${miss.length}</div></div></div>
@@ -4558,7 +4559,7 @@ function programme(d){d=d||today();const L=[],add=(ic,t,v,x)=>L.push({ic,t,v,x})
   for(const r of live(D.ao).filter(r=>r.k==='ao'&&['Veille','En préparation'].includes(r.statut)&&r.lim>=d&&r.lim<=addDays(d,3)))add('📑',`Appel d'offres « ${r.titre} » à déposer le ${dfr(r.lim)}`,'ao',{});
   for(const r of live(D.risk).filter(r=>r.k==='ctl'&&r.proch<=d))add('🔍',`Contrôle interne : ${r.lib}`,'risques',{});
   for(const r of live(D.hse).filter(r=>r.k==='perm'&&r.statut==='Autorisé'&&r.date<=d&&r.fin>=d))add('🦺',`Permis de travail en cours : ${r.type} — ${refNom2(r)}`,'hse',{});
-  if(perm('suivi')||perm('projets')){const open=live(D.projects).filter(p=>['En cours','Accepté'].includes(p.statut)&&p.debut<=d&&p.fin>=d);if(open.length)add('📸',`Envoyer ce soir le rapport du jour et les photos (${open.length} projet(s) actif(s))`,'terrain',{})}
+  if(perm('suivi')||perm('projets')){const open=live(D.projects).filter(p=>pOK(p.id)&&['En cours','Accepté'].includes(p.statut)&&p.debut<=d&&p.fin>=d);if(open.length)add('📸',`Envoyer ce soir le rapport du jour et les photos (${open.length} projet(s) actif(s))`,'terrain',{})}
   return L}
 const EMO_ICO={'⏰':'clock','🛠':'tasks','👗':'calendar','📏':'calendar','🔧':'materiel','🏖':'calendar','💰':'wallet','📄':'etats','🛒':'achats','✍':'pen','🐔':'alert','⚖':'juridique','🏛':'gouvernance','📢':'comm','📑':'ao','🔍':'risques','🦺':'hse','📸':'terrain'};
 /* ---------- Sceau et signature officiels : livrés chiffrés, lisibles seulement par les appareils de l'entreprise ---------- */
@@ -4729,11 +4730,18 @@ function annForm(){openSheet(`<h2>Nouvelle annonce</h2><form id="fann"><label cl
 
 /* ============ ÉTAPE 10 : VISUEL ERP, PÉRIMÈTRES, VALIDATIONS, PHASES, DOCUMENTS, FICHE EMPLOYÉ ============ */
 /* ---------- Périmètre par projet ---------- */
-function pOK(pid,u){u=u||meU();if(!u||!pid)return true;if(!u.projs||!u.projs.length||perm('valider',u))return true;return u.projs.includes(pid)}
+/* Chacun ne voit que ses propres projets : responsable, tâche confiée, rapport du jour, ou projet ajouté à la main. DG et comptable : tout. */
+let MYP=null;
+function myProjSet(u){const k=u.id+'|'+(D.projects||[]).length+'|'+(D.tasks||[]).length+'|'+(D.journ||[]).length+'|'+(u.projs||[]).join(',')+'|'+(u.upd||0);if(MYP&&MYP.k===k)return MYP.s;const s=new Set(u.projs||[]);
+  for(const p of live(D.projects))if(p.resp===u.id||p.chef===u.id)s.add(p.id);
+  for(const t of live(D.tasks))if(t.resp===u.id&&t.projet)s.add(t.projet);
+  for(const j of live(D.journ||[]))if(j.by===u.id&&j.ref){if(j.ref.t==='proj')s.add(j.ref.id);else if(j.ref.t==='task'){const t=byId('tasks',j.ref.id);if(t&&t.projet)s.add(t.projet)}}
+  MYP={k,s};return s}
+function pOK(pid,u){u=u||meU();if(!u||!pid)return true;if(perm('valider',u))return true;return myProjSet(u).has(pid)}
 function refProj(ref){if(!ref)return '';if(ref.t==='proj')return ref.id;if(ref.t==='task')return (D.tasks.find(x=>x.id===ref.id)||{}).projet||'';return ''}
 const refOK=ref=>pOK(refProj(ref));
 function projScopeField(u){const ps=live(D.projects).filter(p=>!['Clôturé','Annulé','Perdu'].includes(p.statut));if(!ps.length)return '';const on=new Set(u.projs||[]);
-  return `<details ${on.size?'open':''}><summary><b>Limiter aux projets suivants</b> <span class="small muted">(${on.size?on.size+' projet(s)':'tous les projets'})</span></summary><p class="small muted">Si vous cochez des projets, cette personne ne voit et ne renseigne que ceux-là (chef de chantier, ouvrier). Sans case cochée : tous les projets autorisés par son rôle.</p>${ps.map(p=>`<label class="chk"><input type="checkbox" name="pj_${esc(p.id)}" ${on.has(p.id)?'checked':''}> ${esc(p.nom)}</label>`).join('')}</details>`}
+  return `<details ${on.size?'open':''}><summary><b>Projets visibles en plus</b> <span class="small muted">(${on.size?on.size+' ajouté(s)':'aucun ajout'})</span></summary><p class="small muted">Chacun voit seulement ses propres projets : ceux dont il est responsable, où une tâche lui est confiée ou sur lesquels il a fait un rapport. Le Directeur général et le comptable voient tout. Cochez ici les projets à lui montrer en plus.</p>${ps.map(p=>`<label class="chk"><input type="checkbox" name="pj_${esc(p.id)}" ${on.has(p.id)?'checked':''}> ${esc(p.nom)}</label>`).join('')}</details>`}
 const ROLE_INFO={'Comptable':'Toute la gestion (comptabilité, factures, paie, stocks, projets…) sauf le coffre (contrats, gouvernance, juridique), réservé au gérant. Ne peut ni valider ni payer son propre salaire, ni le bulletin d\'un employé dont il a fixé le salaire depuis moins de 60 jours.','Chef de chantier':'Projets et tâches de ses chantiers, rapports et photos, stocks de chantier, sécurité, matériel. Aucune comptabilité.','Ouvrier':'Ses tâches, rapport du jour et photos. Aucune donnée financière.','Avocat':'Contrats et juridique (avec le code du coffre). Ne peut ni saisir en comptabilité, ni payer, ni voir la paie.'};
 /* ---------- Historique des consultations ---------- */
 const SENS={contrats:'Contrats',gouvernance:'Gouvernance',juridique:'Juridique',paie:'Paie',etats:'États financiers',direction:'Direction'},VUES_T={};
@@ -5499,7 +5507,7 @@ function projets(){
     <div class="small muted">${esc(actNom(p.act))} · ${esc(userNom(p.resp))} · ${dfr(p.debut)} → ${dfr(p.fin)} · ${s.ts.length} tâche(s)${s.late?' · '+s.late+' en retard':''}</div><div class="prog" style="margin-top:8px"><i style="width:${s.av}%"></i></div><div class="small" style="margin-top:4px">${s.av} % réalisé${+p.budget?' · budget '+money(p.budget):''}</div></div>`}).join(''):'<p class="empty">Aucun projet. Exemples : « Installation solaire Hôpital X », « Extension de la ferme », « Ouverture de l\'atelier couture ».</p>'}`;
 }
 function projetView(){
-  const p=byId('projects',sub.pid);if(!p||p.del)return bk('projets','Projets')+'<p class="empty">Projet introuvable.</p>';
+  const p=byId('projects',sub.pid);if(!p||p.del)return bk('projets','Projets')+'<p class="empty">Projet introuvable.</p>';if(!pOK(p.id))return bk('projets','Projets')+'<p class="empty">Ce projet ne vous est pas attribué. Demandez au Directeur général de vous y ajouter.</p>';
   const s=projStats(p),can=perm('projets')||(p.kind==='chantier'&&(perm('chantiers')||perm('atelier'))),t=today();
   const ts=s.ts.slice().sort((a,b)=>a.debut.localeCompare(b.debut)||a.fin.localeCompare(b.fin));
   const CH=p.kind==='chantier';
