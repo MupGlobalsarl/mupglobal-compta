@@ -613,7 +613,7 @@ th{height:44px}td{height:48px}
 .lntt b{display:inline-block;background:#0a2558;color:#fff;border-radius:999px;padding:4px 18px;font-size:22px;font-weight:800;font-style:italic;letter-spacing:.5px}.lntt b i{color:#ef7d00}
 .lntt span{display:block;margin-top:6px;color:#0a2558;font-weight:700;font-style:italic;font-size:13px;text-shadow:0 1px 6px rgba(255,255,255,.9)}
 .lntt em{display:none}
-.lnpanel{flex:1;display:flex;justify-content:center;padding:0 14px 24px;margin-top:-28px;position:relative;z-index:2}
+.lnpanel{flex:1;display:flex;justify-content:center;padding:0 14px 24px;margin-top:-34px;position:relative;z-index:2}
 .lncard{width:100%;max-width:460px;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgba(10,37,88,.18);padding:20px;align-self:flex-start}
 .lnhd{display:flex;align-items:center;gap:12px;margin-bottom:14px}.lnhd b{display:block;font-size:24px;font-weight:800;color:#0a2558;line-height:1.15}.lnhd small{display:block;color:#475569;font-size:13px;margin-top:2px}
 .lnic{display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:12px;background:linear-gradient(160deg,#1565d8,#0a2558);color:#fff}.lnic svg{width:26px;height:26px}
@@ -645,6 +645,38 @@ th{height:44px}td{height:48px}
  .lncard{padding:30px;align-self:center;max-width:520px}
  .lnacts{grid-row:2;grid-column:1/3;display:flex;justify-content:space-around;background:#0a2558;color:#fff;padding:14px 3vw}
  .lnacts span{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.lnacts svg{width:32px;height:32px}.lnacts small{font-size:13px;font-weight:700;max-width:140px;line-height:1.2}}
+
+/* Connexion — maquette validée « OK » (12/12/2026) */
+.lnhero{background:linear-gradient(180deg,#b9d9f7 0%,#d3e8fb 48%,rgba(211,232,251,.6) 60%,rgba(211,232,251,0) 72%),url(img/login-hero.jpg) center bottom/100% auto no-repeat,#d3e8fb;height:400px}
+.lnbrand{flex-direction:column;gap:6px;padding:14px 12px 0}
+.lnlogo{width:auto;height:120px;background:none;box-shadow:none;border-radius:0;padding:0;filter:drop-shadow(0 2px 6px rgba(255,255,255,.7))}
+.lnsep{display:none}
+.lntt{display:flex;flex-direction:column;align-items:center}
+.lntt b{background:#0d5a2b;color:#fff;font-style:italic;font-size:24px;padding:4px 20px;border-radius:12px}.lntt b i{color:#f5b400}
+.lntt span{background:none!important;padding:0!important;color:#0a2558;font-size:14px;max-width:300px;text-shadow:0 1px 6px rgba(255,255,255,.95)}
+.lnsw{width:140px;height:14px;margin-top:2px}
+.lncard{border-radius:20px;padding:22px}
+.lnhd b{font-size:28px}.lnic{width:54px;height:54px;border-radius:14px}
+.lnl{font-size:16px}.lnl svg{width:18px;height:18px}
+.lnman u{text-decoration:underline}.lnman{text-decoration:none}.lnman svg:last-child{width:18px;height:18px}
+.lnacts span+span{border-left:2px solid rgba(255,255,255,.55)}
+@media(min-width:1000px){
+ .lnhero{height:auto;background:linear-gradient(180deg,#a9d0f5 0%,#c9e3fb 30%,rgba(214,234,252,.6) 46%,rgba(214,234,252,0) 60%),url(img/login-hero.jpg) center 38%/cover,#c9e3fb}
+ .lnbrand{flex-direction:row;align-items:center;justify-content:flex-start;gap:3vw;padding:5vh 0 0 4vw;width:auto;right:0}
+ .lnlogo{height:min(30vh,300px)}
+ .lnsep{display:block;width:3px;align-self:stretch;max-height:min(24vh,240px);margin:auto 0;background:#0d5a2b;border-radius:2px}
+ .lntt{align-items:flex-start}
+ .lntt b{background:none;color:#0d5a2b;font-size:min(6vw,72px);padding:0;border-radius:0;letter-spacing:0;line-height:1}.lntt b i{color:#f39c12}
+ .lntt span{font-size:min(2.1vw,30px);max-width:none;margin-top:10px;text-align:left}
+ .lnsw{width:min(18vw,260px);height:22px;margin:4px 0 0 18%}
+ .lnpanel{align-items:flex-end;padding:0 4vw 5vh 0}
+ .lncard{border-radius:26px;padding:30px 34px;max-width:540px;align-self:flex-end}
+ .lnhd b{font-size:40px}.lnhd small{font-size:16px}.lnic{width:72px;height:72px;border-radius:16px}.lnic svg{width:36px;height:36px}
+ .lnl{font-size:20px}.lncard select,.lncard input{min-height:54px;font-size:18px}
+ .lnbtn{min-height:60px!important;font-size:24px}.lnbtn svg{width:26px;height:26px}
+ .lnfoot .aes{font-size:17px}.lnman{font-size:18px}
+ .lnacts{justify-content:flex-start;padding:16px 4vw;gap:0}
+ .lnacts span{padding:0 3vw;max-width:none}.lnacts svg{width:40px;height:40px}.lnacts small{font-size:17px;max-width:200px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>/* qrcode-generator 1.4.4 — Copyright (c) 2009 Kazuhiko Arase — licence MIT */
@@ -1295,10 +1327,10 @@ function perspForm(id){const x=((D.settings.persp||[]).find(y=>y.id===id))||{};P
 function photoJpeg(file,max,cb){if(!/^image\/(png|jpeg)$/.test(file.type))return toast('Image PNG ou JPEG uniquement');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>120000&&q>.35){q-=.08;d=c.toDataURL('image/jpeg',q)}cb(d)};im.src=r.result};r.readAsDataURL(file)}
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='pimg'&&t.files[0])photoJpeg(t.files[0],900,d=>{PIMG=d;const v=$('#pimgv');if(v)v.innerHTML=`<img src="${d}" alt="" style="max-width:100%;border-radius:12px">`})});
 function themeSel(){let v='light';try{v=localStorage.getItem('mgc_theme')||'light'}catch(e){}return `<div class="lang">Apparence <div class="seg" style="margin:0">${[['light','Clair'],['dark','Sombre'],['auto','Comme l\'appareil']].map(([k,l])=>`<button class="${v===k?'on':''}" data-act="themeSet" data-v="${k}">${l}</button>`).join('')}</div></div>`}
-const LNACT=[['sprout','Agriculture & Maraîchage'],['bird','Filière avicole'],['fish','Pisciculture'],['zap','Électricité & Photovoltaïque'],['scissors','Couture'],['brush','Peinture'],['code','Logiciels']];
+const LNACT=[['sprout','Agriculture & Maraîchage'],['bird','Élevage Avicole'],['zap','Installations Électriques & PV'],['scissors','Couture'],['brush','Peinture']];
 function loginWrap(h,lk){const locked=lk&&!!window.MG_WASIN;
   const head=lk?`<div class="lnhd"><i class="lnic">${ico('lockc')}</i><div><b>${locked?'Session verrouillée':'Connexion'}</b><small>${locked?'Votre session a été verrouillée automatiquement pour des raisons de sécurité.':'Accédez à votre espace MupGlobal ERP'}</small></div></div>`:`<div class="lnhd"><i class="lnic">${ico('users')}</i><div><b>Rejoindre l'entreprise</b><small>Intégrez ${esc((HDR&&HDR.company)||'MupGlobal SARL')} et accédez à MupGlobal ERP.</small></div></div>`;
-  return `<div class="lnw ${lk?'':'join'}"><section class="lnhero"><div class="lnbrand">${logoTag('lnlogo')}<div class="lntt"><b>MUPGLOBAL <i>ERP</i></b><span>Votre partenaire numérique pour une entreprise performante</span><em>Innover • Développer • Bâtir l'Avenir</em></div></div></section><section class="lnpanel"><div class="lncard">${head}${h}</div></section><div class="lnacts" role="list" aria-label="Activités">${LNACT.map(([k,l])=>`<span role="listitem">${ico(k)}<small>${l}</small></span>`).join('')}</div></div>`}
+  return `<div class="lnw ${lk?'':'join'}"><section class="lnhero"><div class="lnbrand"><img class="lnlogo" src="img/logo-mg-hd.png" alt="MupGlobal SARL"><i class="lnsep"></i><div class="lntt"><b>MUPGLOBAL <i>ERP</i></b><span>Votre partenaire numérique pour une entreprise performante</span><svg class="lnsw" viewBox="0 0 240 20" aria-hidden="true"><path d="M4 16 Q120 -6 236 12" fill="none" stroke="#f5a000" stroke-width="5" stroke-linecap="round"/></svg></div></div></section><section class="lnpanel"><div class="lncard">${head}${h}</div></section><div class="lnacts" role="list" aria-label="Activités">${LNACT.map(([k,l])=>`<span role="listitem">${ico(k)}<small>${l}</small></span>`).join('')}</div></div>`}
 /* ===================== Pages au visuel des maquettes (01/12/2026) ===================== */
 const PG_SKIP=new Set(['accueil','hub','plus','reglages']);
 function m6(){const t=today(),r=[];for(let k=5;k>=0;k--){const d=new Date(t.slice(0,7)+'-15T12:00:00');d.setMonth(d.getMonth()-k);const a=d.toLocaleDateString('sv-SE').slice(0,7);r.push([a+'-01',lastDay(a)>t?t:lastDay(a)])}return r}
@@ -1550,9 +1582,9 @@ const logoTag=(cls)=>`<img class="${cls}" src="${coLogo()||'icon-192.png'}" alt=
 function lockScreen(){
   return `<div class="lock">${DEMO?'<p class="small" style="background:var(--y);color:var(--yi);padding:8px;border-radius:4px"><b>Démonstration</b> · données fictives · PIN : <b>000000</b> · <a href="./" style="color:inherit">revenir à ma société</a></p>':''}<div class="seal">${logoTag('seallogo')}<span class="small">Données protégées</span><b>${esc(HDR.company||'MupGlobal SARL')}</b></div>
   <form id="flogin"><label class="f"><span class="lnl">${ico('user')}Utilisateur</span><select name="u" id="lnUser">${HDR.users.map(u=>`<option value="${esc(u.id)}" ${u.id===UI.lastUser?'selected':''}>${esc(u.nom)}</option>`).join('')}</select></label>
-  <label class="f"><span class="lnl">${ico('lockc')}Code PIN (6 chiffres)</span><span class="lnpin"><input class="pin" type="password" name="pin" id="lnPin" inputmode="numeric" autocomplete="current-password" required minlength="6" placeholder="••••••"><button type="button" class="lneye" data-act="lnEye" aria-label="Afficher le code PIN">${ico('eye')}</button></span></label>
+  <label class="f"><span class="lnl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"/></svg>Code PIN</span><span class="lnpin"><input class="pin" type="password" name="pin" id="lnPin" inputmode="numeric" autocomplete="current-password" required minlength="6" placeholder="••••••"><button type="button" class="lneye" data-act="lnEye" aria-label="Afficher le code PIN">${ico('eye')}</button></span></label>
   <button class="pr lnbtn" type="submit">${ico('lockc')}Déverrouiller</button>${window.MG_WASIN&&HDR.users.length>1?`<button type="button" class="ghost lnbtn2" data-act="lnSwitch">${ico('users')}Changer d'utilisateur</button>`:''}</form>
-  <div class="lnfoot"><p class="aes">${ico('shieldok')}<span>Données chiffrées sur cet appareil (AES-256)</span></p><a class="lnman" href="aide/" target="_blank" rel="noopener">${ico('aide')}Manuel et vidéo d'installation</a></div>
+  <div class="lnfoot"><p class="aes">${ico('shieldok')}<span>Données chiffrées sur cet appareil (AES-256)</span></p><a class="lnman" href="aide/" target="_blank" rel="noopener">${ico('aide')}<u>Manuel et vidéo d'installation</u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></div>
 </div>`;
 }
 /* Appareil d'un collaborateur : arrivé par le lien d'invitation (?rejoindre), il ne voit jamais « Créer une nouvelle entreprise » */
@@ -4206,7 +4238,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612120920',APP_NEWS=[["Nouvel écran de connexion : photo plein écran, logo, carte « Connexion » ou « Session verrouillée », code PIN masquable, bandeau des 7 activités", "accueil", {}, ""]];
+const APP_BUILD='202612120949',APP_NEWS=[["Écran de connexion selon la maquette validée : grand logo sur le ciel, titre MUPGLOBAL ERP, carte Connexion, bandeau des 5 activités", "accueil", {}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;
