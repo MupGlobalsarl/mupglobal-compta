@@ -726,6 +726,24 @@ th{height:44px}td{height:48px}
 @media(min-width:1000px){.nphcar .hcb{top:50%}.nphcar .hcb.n{right:calc(44% + 10px)}}
 .nphcam{position:absolute;z-index:3;right:14px;top:14px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);color:#0a2558;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}.nphcam svg{width:18px;height:18px}.nphcam:hover{background:#fff}
 @media(max-width:999px){.nphcam span{display:none}.nphcam{padding:8px}}
+
+/* Pages — maquettes 01-24 (12/12/2026) */
+.pan>.phd{background:transparent!important;color:light-dark(#0a2558,#f1f5fa)!important;border-bottom:1px solid var(--mg-bd);padding:12px 16px}
+.pan>.phd svg{color:#1565d8}.pan>.phd b{font-size:16px;font-weight:800}.pan>.phd b small{font-weight:600;color:var(--sl);font-size:13px}.pan>.phd .pl a{color:#1565d8!important}
+.pgh h1{display:flex;align-items:center;gap:12px}.phi{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px;background:linear-gradient(160deg,#1565d8,#0a2558);color:#fff}.phi svg{width:24px;height:24px;color:#fff;stroke:#fff}
+.pgh h1>span{display:flex;flex-direction:column}.phs{font-size:14px;font-weight:500;color:var(--sl);margin-top:2px}
+.pha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dg2,.dg3{display:grid;grid-template-columns:1fr;gap:16px;margin:16px 0}
+.dpt td,.dpt th{white-space:nowrap}.dpt .tot td{background:light-dark(#e7effb,#1d2d47);font-weight:800;color:light-dark(#0a2558,#f1f5fa)}
+.pos{color:#1f9d55}.neg{color:#d93645}
+.lch{width:100%;height:auto}.lch .gl{stroke:light-dark(#e2e8f0,#334155)}.lch .ax{font-size:11px;fill:var(--sl)}
+.lchw{position:relative}.lcall{position:static;margin:6px 0 0 auto;width:max-content;background:var(--card);border:1px solid #1f9d55;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;box-shadow:var(--sh)}.lcall b{color:#1f9d55;font-size:16px}.lcall small{color:var(--sl);font-size:11.5px}
+.bur{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--mg-bd)}.bur b{font-size:13px}.burb{display:flex;flex-direction:column;gap:4px}.burb span{display:flex;align-items:center;gap:6px}.burb i{display:block;height:10px;border-radius:4px;min-width:2px}.burb small{font-size:11px;color:var(--sl);white-space:nowrap}
+.bur em{font-style:normal;font-weight:800;color:#1f9d55;background:light-dark(#e7f6ee,#173a2a);border-radius:6px;text-align:center;padding:3px 4px;font-size:12.5px}
+.obar{display:inline-block;width:70px;height:8px;border-radius:99px;background:light-dark(#e2e8f0,#334155);overflow:hidden;vertical-align:middle;margin-right:6px}.obar i{display:block;height:100%;background:#1f9d55}
+.dsyn{display:flex;gap:14px;align-items:flex-start;background:light-dark(#eaf7f0,#163126);border:1px solid light-dark(#bfe6cf,#2b5a42);border-radius:16px;padding:16px 18px;margin-bottom:16px}.dsyn>svg{width:34px;height:34px;color:#1f9d55;flex:none}
+.dsyn b{font-size:17px;color:light-dark(#0a2558,#f1f5fa)}.dsyn ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.dsyn li{display:flex;gap:8px;align-items:flex-start;font-size:14px}.dsyn li svg{width:16px;height:16px;color:#1f9d55;flex:none;margin-top:2px}
+@media(min-width:1000px){.dg2{grid-template-columns:1.1fr 1fr}.dg3{grid-template-columns:1fr 1fr 1fr}.pgh h1{font-size:28px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>/* qrcode-generator 1.4.4 — Copyright (c) 2009 Kazuhiko Arase — licence MIT */
@@ -1418,7 +1436,7 @@ const trd=(r,suf=' %',inv)=>`<small class="tr ${r===0?'':(inv?r<0:r>0)?'ok':'ko'
 function actKind(id){const n=String(actNom(id)||'').toLowerCase();return /logiciel/.test(n)?'logiciel':/ferme|maraîch|maraich|agri|culture/.test(n)?'ferme':/poul|avic|volaille|élevage|elevage/.test(n)?'poulets':/électr|electr|solaire|photo|énergie|energie/.test(n)?'elec':/coutur|couture|coupe/.test(n)?'couture':/peint/.test(n)?'peint':/pisci|poisson/.test(n)?'pisci':'autre'}
 const AK={logiciel:['code','k1','#1565d8','img/logiciels.jpg'],ferme:['sprout','k2','#1f9d55','img/ferme.jpg'],poulets:['bird','k2b','#22a447','img/poulets.jpg'],elec:['zap','k3','#ef7d00','img/chantier.jpg'],couture:['scissors','k4','#7c4ddb','img/couture.jpg'],peint:['brush','k4','#7c4ddb','img/couture.jpg'],pisci:['fish','k1','#1565d8','img/integree.jpg'],autre:['folder','k1','#1565d8','img/integree.jpg']};
 function actImg(actId){const k=actKind(actId);return k==='autre'?'':AK[k][3]}
-function phead(ic,title,crumbs,act){return `<div class="pgh"><div class="phl"><div class="pcrumb" role="navigation" aria-label="Fil d'Ariane">${ico('home')}<a href="#" data-go="accueil">Accueil</a>${crumbs.map(([l,g])=>`<span>›</span>${g?`<a href="#" ${g}>${esc(l)}</a>`:`<b>${esc(l)}</b>`}`).join('')}</div><h1>${ico(ic)}<span>${esc(title)}</span></h1></div>${act?`<div class="pha">${act}</div>`:''}</div>`}
+function phead(ic,title,crumbs,act,sub2){return `<div class="pgh"><div class="phl"><div class="pcrumb" role="navigation" aria-label="Fil d'Ariane">${ico('home')}<a href="#" data-go="accueil">Accueil</a>${crumbs.map(([l,g])=>`<span>›</span>${g?`<a href="#" ${g}>${esc(l)}</a>`:`<b>${esc(l)}</b>`}`).join('')}</div><h1><i class="phi">${ico(ic)}</i><span>${esc(title)}${sub2?`<small class="phs">${esc(sub2)}</small>`:''}</span></h1></div>${act?`<div class="pha">${act}</div>`:''}</div>`}
 function kRow(L){L=L.filter(Boolean);return `<div class="kp5 kpn" style="--n:${L.length}">${L.map(k=>`<button class="kp" ${k.go||''}><i class="${k.c}">${ico(k.ic)}</i><span class="kt"><span class="kl">${esc(k.l)}</span><span class="kv"><b class="kpv">${k.v}</b>${k.t||''}</span></span>${k.s?spark(k.s,k.col||'#1565d8'):''}</button>`).join('')}</div>`}
 function pan(t,ic,body,link,cls){return `<section class="pan ${cls||''}"><div class="phd">${ico(ic)}<b>${t}</b>${link?`<span class="pl">${link}</span>`:''}</div><div class="pb">${body}</div></section>`}
 const vlink=(l,a)=>`<a href="#" ${a}>${l} →</a>`;
@@ -1434,26 +1452,35 @@ const pill=(v,col)=>`<span class="pill" style="--pc:${col}">${v}</span>`;
 function refProj(ref){if(!ref)return null;if(ref.t==='proj')return byId('projects',ref.id);if(ref.t==='task'){const t=byId('tasks',ref.id);return t&&byId('projects',t.projet)}return null}
 
 /* ---------- 4. Tableau de bord de la direction ---------- */
-function topDirection(){if(!perm('etats'))return '';const t=today(),y=EX(),m0=t.slice(0,8)+'01',[pa,pe]=prevSame(),M6=m6(),te=String(y)===t.slice(0,4)?t:y+'-12-31';
-  const acts=live(D.acts).filter(a=>actKind(a.id)!=='autre'||/frais/i.test(a.nom)===false).map(a=>{const k=actKind(a.id);const cur=caK(m0,t,a.id),prv=caK(pa,pe,a.id);return {a,k,cur,prv,ser:M6.map(([x,z])=>caK(x,z,a.id))}}).filter(o=>o.k!=='autre').sort((x,z)=>z.cur-x.cur);
-  const tot={p:caK(m0,t)},totp={p:caK(pa,pe)};
-  const K=acts.slice(0,4).map(o=>({ic:AK[o.k][0],c:AK[o.k][1],col:AK[o.k][2],l:o.a.nom,v:kfmtM(o.cur),t:trd(pct(o.cur,o.prv)),s:o.ser,go:'data-go="activites"'}));
-  K.push({ic:'etats',c:'k1 soft',l:'Total CA (mois)',v:kfmtM(tot.p),t:trd(pct(tot.p,totp.p)),s:M6.map(([x,z])=>caK(x,z)),col:'#1565d8'});
-  const ms=[];for(let i=1;i<=+te.slice(5,7);i++)ms.push(y+'-'+String(i).padStart(2,'0'));const lm=ms[ms.length-1],fr=te===t?+t.slice(8,10)/+lastDay(lm).slice(8,10):1,bud=id=>r2(budPer(ms.slice(0,-1),id).p+budPer([lm],id).p*fr);
-  const rows=acts.map(o=>{const b=bud(o.a.id),r=perKpi(y+'-01-01',te,o.a.id).p,tx=b?Math.round(r/b*100):0;return {o,b,r,e:r2(r-b),tx}});
-  const tb=rows.reduce((s,x)=>s+x.b,0),tr=rows.reduce((s,x)=>s+x.r,0),ttx=tb?Math.round(tr/tb*100):0,col=x=>x>=100?'#1f9d55':x>=95?'#1565d8':x>=85?'#ef7d00':'#7c4ddb';
-  const budT=`<table class="pt"><thead><tr><th>Activité</th><th class="n">Budget</th><th class="n">Réalisé</th><th class="n">Écart</th><th class="n">Taux</th></tr></thead><tbody>${rows.map(x=>`<tr><td><span class="ak" style="--ac:${AK[x.o.k][2]}">${ico(AK[x.o.k][0])}</span>${esc(x.o.a.nom)}</td><td class="n">${kfmtM(x.b)}</td><td class="n">${kfmtM(x.r)}</td><td class="n ${x.e<0?'neg':'pos'}">${x.e>0?'+':''}${kfmtM(x.e)}</td><td class="n">${x.b?pill(x.tx+' %',col(x.tx)):'—'}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${kfmtM(tb)}</td><td class="n">${kfmtM(tr)}</td><td class="n ${tr-tb<0?'neg':'pos'}">${tr-tb>0?'+':''}${kfmtM(tr-tb)}</td><td class="n">${tb?pill(ttx+' %','#1565d8'):'—'}</td></tr></tbody></table>`;
-  const fx=tresoFx(),fp=tresoFx(lastDay(pa.slice(0,7))),sum=(m,cur)=>TRESO.filter(x=>x[2]===cur).reduce((s,[c])=>s+(m[c]||0),0),cdf=sum(fx,'CDF'),usd=sum(fx,'USD'),cdfp=sum(fp,'CDF'),usdp=sum(fp,'USD');
-  const tre=`<div class="tre"><div class="tc g">${ico('coins')}<span>Solde CDF</span><b>${money(cdf,'CDF')}</b>${trd(pct(cdf,cdfp))}</div><div class="tc b">${ico('dollar')}<span>Solde USD</span><b>${money(usd,'USD')}</b>${trd(pct(usd,usdp))}</div></div><p class="upd">${ico('clock')}Dernière mise à jour : ${dfr(t)} à ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</p>`;
-  let al=[];try{al=programme()}catch(e){}
-  const sev=x=>['⏰','🐔','✍','💰','📄'].includes(x.ic)?'r':['🛒','🔧','⚖','📑','🔍','🦺','🏖'].includes(x.ic)?'o':'b';al.sort((a,b)=>'rob'.indexOf(sev(a))-'rob'.indexOf(sev(b)));al=al.slice(0,4);const alrt=al.length?`<ul class="alr">${al.map((x,i)=>`<li class="${sev(x)}"><i>${ico(sev(x)==='b'?'info':'alert')}</i><span>${esc(x.t)}</span></li>`).join('')}</ul>`:'<p class="empty">Aucune alerte aujourd\'hui.</p>';
-  const M12=m12(),P=M12.map(([a,b])=>perKpi(a,b));
-  const chart=`<div class="lg2"><span><i style="background:#1565d8"></i>Produits</span><span><i style="background:#ef7d00"></i>Charges</span></div>${bars([P.map(x=>x.p),P.map(x=>x.c)],M12.map(x=>x[2]),['#1565d8','#ef7d00'])}`;
-  const perf=`<div class="rings">${rows.slice(0,4).map(x=>ring2(x.tx,x.o.a.nom,col(x.tx))).join('')||'<p class="empty">Aucun budget saisi.</p>'}</div>`;
-  const ya=perKpi(y+'-01-01',te),yp=perKpi((+y-1)+'-01-01',(+y-1)+te.slice(4));ya.ca=caK(y+'-01-01',te);yp.ca=caK((+y-1)+'-01-01',(+y-1)+te.slice(4));
-  const ens=`<div class="ens"><div><small>Chiffre d'affaires ${y}${te===t?' à ce jour':''}</small><b>${money(ya.ca)}</b>${trd(pct(ya.ca,yp.ca))}<small>Charges ${y}</small><b>${money(ya.c)}</b>${trd(pct(ya.c,yp.c),' %',1)}<small>Résultat net</small><b class="${ya.r<0?'neg':''}">${money(ya.r)}</b>${trd(pct(ya.r,yp.r))}</div><img src="img/batiment.jpg" alt=""></div>`;
-  return kRow(K)+`<div class="g3">${pan('Budgets et écarts par activité','juridique',budT,'','w2')}${pan('Trésorerie','wallet',tre)}${pan('Alertes','bell',alrt,vlink('Voir tout','data-act="matinOpen"'))}</div>
-  <div class="g3">${pan('Produits et charges sur 12 mois','etats',chart,'','w2')}${pan('Performance par activité','up',perf)}${pan('Vue d\'ensemble','etats',ens)}</div>${homeVisionBand()}`}
+function nkTile(c,i,l,v,s2,b,g){return `<button class="nkp ${c}" ${g||''}><i>${ico(i)}</i><span><small>${l}</small><b>${v}</b><span class="nks">${s2||''}${b?`<span class="nkb">${b}</span>`:''}</span></span></button>`}
+const nkBadge=(r,unit)=>r===null||!isFinite(r)?'':`<em class="${r<0?'dn':''}">${r<0?'▼':'▲'} ${r>0?'+':''}${String(Math.round(r*10)/10).replace('.',',')}${unit||' %'}</em>`;
+function lineCh(rows){const W=620,H=210,L=62,n=rows.length,vals=rows.flatMap(r=>[r.e,r.s,r.sol]),mx=Math.max(1,...vals),mn=Math.min(0,...vals),sy=v=>H-((v-mn)/(mx-mn||1))*(H-16),sx=i=>L+i*(W-L-10)/Math.max(1,n-1);
+  const path=k=>rows.map((r,i)=>`${i?'L':'M'}${sx(i).toFixed(1)},${sy(r[k]).toFixed(1)}`).join(''),area=`M${sx(0)},${sy(mn)} `+rows.map((r,i)=>`L${sx(i).toFixed(1)},${sy(r.sol).toFixed(1)}`).join('')+` L${sx(n-1)},${sy(mn)} Z`;
+  const ys=[0,.25,.5,.75,1].map(f=>mn+(mx-mn)*f);
+  return `<svg class="lch" viewBox="0 0 ${W} ${H+26}">${ys.map(v=>`<line x1="${L}" x2="${W}" y1="${sy(v)}" y2="${sy(v)}" class="gl"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end" class="ax">${(v<0?'-':'')+kfmt(Math.abs(v))}</text>`).join('')}
+  <path d="${area}" fill="rgba(21,101,216,.14)"/><path d="${path('sol')}" fill="none" stroke="#9cc0f2" stroke-width="2" stroke-dasharray="4 4"/><path d="${path('e')}" fill="none" stroke="#1f9d55" stroke-width="2.5"/><path d="${path('s')}" fill="none" stroke="#ef7d00" stroke-width="2.5"/>
+  ${rows.map((r,i)=>`<circle cx="${sx(i)}" cy="${sy(r.e)}" r="3" fill="#1f9d55"/><circle cx="${sx(i)}" cy="${sy(r.s)}" r="3" fill="#ef7d00"/><text x="${sx(i)}" y="${H+18}" text-anchor="middle" class="ax">${esc(new Date(r.m+'-15T12:00:00').toLocaleDateString(LANG==='en'?'en-GB':'fr-FR',{month:'short'}).replace('.',''))}</text>`).join('')}</svg>`}
+function topDirection(){if(!perm('etats'))return '';const t=today(),y=EX(),m0=t.slice(0,8)+'01',[pa,pe]=prevSame(),te=String(y)===t.slice(0,4)?t:y+'-12-31';
+  const cur=perKpi(m0,t),prv=perKpi(pa,pe),CA=caK(m0,t),CAp=caK(pa,pe),vr=(a,b)=>b?(a-b)/Math.abs(b)*100:null,mg=CA?cur.r/CA*100:0,mgp=CAp?prv.r/CAp*100:0;
+  const sub2=v=>BASE()==='CDF'?nhOther(v):nhOther(v);
+  const K=`<div class="nhk">${nkTile('nk1','wallet','Chiffre d\'affaires (mois)',money(CA),sub2(CA),nkBadge(vr(CA,CAp)),'data-go="factures"')}${nkTile('nk3','box','Charges (mois)',money(cur.c),sub2(cur.c),nkBadge(vr(cur.c,prv.c)))}${nkTile('nk2','up','Résultat (mois)',money(cur.r),sub2(cur.r),nkBadge(vr(cur.r,prv.r)))}${nkTile('nk4','etats','Marge nette',String(Math.round(mg*10)/10).replace('.',',')+' %','du chiffre d\'affaires',nkBadge(mg-mgp,' pts'))}</div>`;
+  const acts=live(D.acts).filter(a=>actKind(a.id)!=='autre').map(a=>{const k=perKpi(m0,t,a.id);return {a,k:actKind(a.id),p:caK(m0,t,a.id),c:k.c,r:r2(caK(m0,t,a.id)-k.c)}}).sort((x,z)=>z.p-x.p);
+  const tp0=acts.reduce((s,x)=>s+x.p,0),tc0=acts.reduce((s,x)=>s+x.c,0);if(Math.abs(cur.c-tc0)>0.5||Math.abs(CA-tp0)>0.5)acts.push({a:{nom:'Frais généraux et non affecté'},k:'autre',p:r2(CA-tp0),c:r2(cur.c-tc0),r:r2((CA-tp0)-(cur.c-tc0))});const tp=acts.reduce((s,x)=>s+x.p,0),tc=acts.reduce((s,x)=>s+x.c,0),mgc=(p,r)=>p?String(Math.round(r/p*1000)/10).replace('.',',')+' %':'—';
+  const perf=`<table class="pt dpt"><thead><tr><th>Activité</th><th class="n">Chiffre d'affaires</th><th class="n">Charges</th><th class="n">Résultat</th><th class="n">Marge</th></tr></thead><tbody>${acts.map(x=>`<tr><td><span class="ak" style="--ac:${AK[x.k][2]}">${ico(AK[x.k][0])}</span>${esc(x.a.nom)}</td><td class="n">${money(x.p)}</td><td class="n">${money(x.c)}</td><td class="n ${x.r<0?'neg':''}">${money(x.r)}</td><td class="n ${x.r<0?'neg':'pos'}">${mgc(x.p,x.r)}</td></tr>`).join('')}<tr class="tot"><td>Total ${esc((D.settings.nom||'MupGlobal SARL'))}</td><td class="n">${money(tp)}</td><td class="n">${money(tc)}</td><td class="n">${money(tp-tc)}</td><td class="n">${mgc(tp,tp-tc)}</td></tr></tbody></table>`;
+  let pr={rows:[]};try{pr=prevData()}catch(e){}const last=pr.rows[pr.rows.length-1];
+  const tres=pr.rows.length?`<div class="lg2"><span><i style="background:#1f9d55"></i>Encaissements prévus</span><span><i style="background:#ef7d00"></i>Décaissements prévus</span><span><i style="background:#9cc0f2"></i>Trésorerie cumulée</span></div><div class="lchw">${lineCh(pr.rows)}${last?`<div class="lcall"><small>Solde prévu ${esc(new Date(last.m+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'short',year:'numeric'}))}</small><b>${money(last.sol)}</b><small>${nhOther(last.sol)}</small></div>`:''}</div>`:'<p class="empty">Aucune prévision.</p>';
+  const cols=['#1565d8','#1f9d55','#ef7d00','#7c4ddb','#0f9d9a','#e5408b','#8a99ab'],parts=acts.filter(x=>x.p>0).map((x,i)=>[x.a.nom,x.p,cols[i%cols.length]]);
+  const rep=parts.length?`<div class="dwrap">${donut(parts,kfmtM(tp),'(100 %)')}</div>`:'<p class="empty">Aucune vente ce mois.</p>';
+  const ms=[];for(let i=1;i<=+te.slice(5,7);i++)ms.push(y+'-'+String(i).padStart(2,'0'));const bp=budPer(ms),ya=perKpi(y+'-01-01',te),yca=caK(y+'-01-01',te);
+  const br=(l,b,r,col)=>{const mx=Math.max(b,r,1),tx=b?Math.round(r/b*1000)/10:0;return `<div class="bur"><b>${l}</b><div class="burb"><span><i style="width:${b/mx*100}%;background:#1565d8"></i><small>${kfmtM(b)}</small></span><span><i style="width:${r/mx*100}%;background:${col}"></i><small>${kfmtM(r)}</small></span></div><em>${b?String(tx).replace('.',',')+' %':'—'}</em></div>`};
+  const bud=(bp.p||bp.c)?`<div class="lg2"><span><i style="background:#1565d8"></i>Budget</span><span><i style="background:#1f9d55"></i>Réalisé</span></div>${br('Chiffre d\'affaires',bp.p,yca,'#1f9d55')}${br('Charges',bp.c,ya.c,'#1f9d55')}${br('Résultat',r2(bp.p-bp.c),ya.r,'#1f9d55')}`:'<p class="empty">Aucun budget saisi pour '+y+'.</p>';
+  const os=live(D.objs||[]).filter(o=>o.y===y).slice(0,5);
+  const obj=os.length?`<table class="pt"><thead><tr><th>Objectif</th><th class="n">Cible</th><th class="n">Réalisé</th><th>Avancement</th></tr></thead><tbody>${os.map(o=>{let v=0;try{v=objVal(o)}catch(e){}const c=+o.cible||0,pc=c?Math.max(0,Math.min(100,v/c*100)):0;return `<tr><td>${esc(o.lib||'')}</td><td class="n">${kfmtM(c)}</td><td class="n">${kfmtM(v)}</td><td><span class="obar"><i style="width:${pc}%"></i></span><small>${Math.round(pc)} %</small></td></tr>`}).join('')}</tbody></table>`:`<p class="empty">Aucun objectif ${y}.</p>`;
+  const best=acts.filter(x=>x.p>0).sort((a,b)=>(b.r/b.p)-(a.r/a.p))[0],weak=acts.filter(x=>x.p>0).sort((a,b)=>(a.r/a.p)-(b.r/b.p))[0],tt=tresoTot();
+  const syn=[`Marge nette du mois : ${String(Math.round(mg*10)/10).replace('.',',')} % (${mg>=mgp?'en hausse':'en baisse'} par rapport au mois précédent).`,`Trésorerie disponible : ${money(tt)}${last?`, solde prévu dans 12 mois : ${money(last.sol)}`:''}.`,bp.p?`Réalisation du chiffre d'affaires à ${Math.round(yca/bp.p*100)} % du budget ${y} à ce jour.`:'',best?`Activité la plus rentable ce mois : ${best.a.nom}.`:'',weak&&weak!==best&&weak.r<0?`Point d'attention : ${weak.a.nom} est déficitaire ce mois.`:''].filter(Boolean);
+  return K+`<div class="dg2">${pan(`Performance par activité <small>(${esc(new Date(t+'T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))})</small>`,'etats',perf)}${pan('Trésorerie prévisionnelle <small>(12 mois)</small>','up',tres,vlink('Détail','data-act="sub" data-k="dv" data-v="prev"'))}</div>
+  <div class="dg3">${pan('Répartition du chiffre d\'affaires','etats',rep)}${pan('Budgets et réalisations <small>(cumul annuel '+y+')</small>','juridique',bud)}${pan('Objectifs annuels '+y,'flag',obj,vlink('Gérer','data-act="sub" data-k="dv" data-v="obj"'))}</div>
+  <section class="dsyn">${ico('shieldok')}<div><b>Synthèse de la Direction</b><ul>${syn.map(x=>`<li>${ico('check')}${esc(x)}</li>`).join('')}</ul></div></section>`}
 function kfmtM(v){if(MASKM)return money(0);v=+v||0;const a=Math.abs(v),c=SYM[BASE()]||BASE();return a>=1e6?(v/1e6).toLocaleString('fr-FR',{maximumFractionDigits:2})+' M '+c:money(v)}
 function ring2(v,l,col){const r=26,c=2*Math.PI*r,x=Math.max(0,Math.min(100,v));return `<div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" class="rf" style="stroke:${col}" stroke-dasharray="${(c*x/100).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${Math.round(v)} %</b><span>${esc(l)}</span></div>`}
 function homeVisionBand(){const v=D.settings.vision;if(!v)return '';return `<section class="vband">${ico('sun')}<span><b>Notre vision</b><i>« ${esc(v)} »</i></span></section>`}
@@ -1627,7 +1654,7 @@ function botOrg(){if((sub.orv||'org')!=='org')return '';const em=empsPub().filte
   const chips=L=>`<div class="chps">${L.slice(0,4).map(x=>`<span>${ico(x[1])}<b>${esc(x[0])}</b></span>`).join('')||'<p class="empty">Aucun.</p>'}</div>`;
   return `<div class="g3">${pan('Fiche de poste sélectionnée','user',fiche)}${pan('Vue d\'ensemble','org',ens)}<div class="col2">${pan('Partenaires clés','handshake',chips(pa.map(x=>[x.nom,'handshake'])))}${pan('Sous-traitants principaux','hse',chips(stc.map(x=>[x.nom||x.raison||'','hse'])))}</div></div>`}
 
-const PAGE={direction:['etats','Tableau de bord de la direction',[['Tableau de bord','']],topDirection],
+const PAGE={direction:['etats','Tableau de bord de la Direction',[['Tableau de bord','']],topDirection,`<span class="nchip">Période : ${esc(new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</span><button class="pr" data-act="sub" data-k="dv" data-v="rap">Rapport mensuel PDF</button>`,'Vue globale des performances financières, opérationnelles et stratégiques de MupGlobal SARL'],
  projets:['folder','Gestion de projet',[['Projets & Chantiers','']],()=>(sub.pv||'list')==='list'?topProjets():'','<button class="pr" data-act="proj">'+'+ Nouveau projet</button>'],
  projet:['folder','',[['Projets & Chantiers','data-go="projets"'],['Détail du projet','']],topProjet],
  terrain:['pin','Suivi terrain',[['Projets & Chantiers','data-go="projets"'],['Suivi terrain','']],topTerrain,'<button class="pr" data-act="jrForm">+ Nouveau rapport</button>'],
@@ -1640,7 +1667,7 @@ const PAGE={direction:['etats','Tableau de bord de la direction',[['Tableau de b
  organisation:['org','Organisation',[['Ressources Humaines','data-side="h:rh"'],['Organisation','']],topOrg]};
 function pageWrap(v,html){const P=PAGE[v];if(!P)return crumb()+html;let top='';try{top=P[3]()}catch(e){console.warn('page',v,e);top=''}
   if(v==='projet'){if(!top)return html;return phead(P[0],(byId('projects',sub.pid)||{}).nom||'Projet',P[2],'')+top+html.replace(/<h2>[\s\S]*?<\/h2>/,'')}
-  const body=html.replace(/<h2>[\s\S]*?<\/h2>/,'');let out=phead(P[0],P[1],P[2],P[4]||'')+top;
+  const body=html.replace(/<h2>[\s\S]*?<\/h2>/,'');let out=phead(P[0],P[1],P[2],P[4]||'',P[5]||'')+top;
   if(v==='factures'&&(sub.fact||'F')==='F'&&!narrow())return out+`<div class="fgrid"><div>${body}</div>${factPreview()}</div>`;
   if(v==='organisation')return out+botOrg()+((sub.orv||'org')==='org'?'<h3 class="sep">Organigramme détaillé</h3>':'')+body;
   return out+body}
@@ -4315,7 +4342,7 @@ function acFor(){if(!D)return AC.accueil;
   if(view==='projet'){const p=byId('projects',sub.pid);return p&&p.kind==='chantier'?(isPeint(p)?ACT_AC.peint:ACT_AC.elec):AC.projets}
   return AC[view]||AC.accueil}
 /* ============ ALERTE DE MISE À JOUR (comme MupSOLAR) ============ */
-const APP_BUILD='202612121041',APP_NEWS=[["Accueil : les projets phares défilent, et le bouton « Photo du projet » permet de choisir la photo de chaque projet", "accueil", {}, ""]];
+const APP_BUILD='202612121144',APP_NEWS=[["Tableau de bord de la Direction refait selon la maquette : 4 tuiles, performance par activité, trésorerie prévisionnelle, budgets, objectifs et synthèse ; nouveaux en-têtes de pages et cadres", "direction", {}, ""]];
 const APP_URL='https://mupglobalsarl.github.io/mupglobal-compta/',UPD_ONLINE=location.protocol==='https:'&&/mupglobalsarl\.github\.io$/i.test(location.hostname);
 const UPD_SNOOZE=(DEMO?'mgc_demo':'mgc')+'_upd_snooze',UPD_SEEN='mgc_build_seen';
 var UPD_AFTER=false;const UPD_OLD=(()=>{try{return !localStorage.getItem(UPD_SEEN)&&!!localStorage.getItem(SKEY)}catch(e){return false}})();let updShown=false,updLast=0;

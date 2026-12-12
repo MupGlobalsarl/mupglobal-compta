@@ -1,4 +1,4 @@
-const C='mgcompta-v4-69';
+const C='mgcompta-v4-70';
 const F=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./img/solaire.jpg','./img/batiment.jpg','./img/site.jpg','./img/logiciels.jpg','./img/logo-mupglobal.png','./img/avi-1.jpg','./img/avi-2.jpg','./img/avi-3.jpg','./img/avi-4.jpg','./img/avi-5.jpg','./img/avi-6.jpg','./img/avi-7.jpg','./img/login-hero.jpg','./img/logo-mg-hd.png','./img/robot.jpg','./img/carte.jpg','./img/durable.jpg','./img/durable_haut.jpg','./img/login.jpg','./img/ferme.jpg','./img/poulets.jpg','./img/chantier.jpg','./img/couture.jpg','./img/integree.jpg','./img/rejoindre.jpg'];
 // Installation : copie de l'application revalidée (réponse 304 si déjà téléchargée : pas de double téléchargement)
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'no-cache'})))));self.skipWaiting()});
