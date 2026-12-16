@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MupGlobal ERP — Installation et manuel</title>
+<title>MupGlobal ERP — Installation, manuel et formation</title>
 <meta name="theme-color" content="#0b2240">
 <link rel="icon" href="../icon-192.png">
 <link rel="manifest" href="../manifest.json">
@@ -35,10 +35,14 @@ button.bt{font:700 16px inherit;font-family:inherit;border:0;cursor:pointer;disp
 .inst{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#eef4ff;border:1px solid #9db8e8;border-radius:12px;padding:12px 14px;margin:4px 0 12px}.inst p{margin:0;flex:1;min-width:220px;font-size:14.5px}.ok{background:#e8f7ee;border-color:#8fd1a8}
 .warn{background:#fff4e5;border-left:5px solid #dd6b20;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
 .small{font-size:13.5px;color:var(--mut)}
+.vg{font-size:15px;margin:18px 0 6px;color:var(--mut)}
+.vf{display:flex;gap:12px;align-items:center;width:100%;min-height:56px;text-align:left;font:inherit;background:#fff;color:inherit;border:1px solid var(--bd);border-radius:12px;padding:9px 12px;margin:0 0 8px;cursor:pointer}
+.vf i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--n);color:#fff;font:700 14px/34px inherit;font-style:normal;text-align:center;line-height:34px}.vf b{display:block}.vf small{color:var(--mut);font-size:13px}.vf.on{border-color:var(--n);background:#eef4ff}.vf.on i{background:var(--y);color:var(--n)}
+video[hidden]{display:none}#vfp{max-height:78vh;margin-top:10px;scroll-margin-top:10px}
 </style>
 </head>
 <body>
-<header><div class="hd"><img src="../icon-192.png" alt=""><div><h1>MupGlobal ERP</h1><p>Installation de l'application et manuel de l'utilisateur</p></div></div></header>
+<header><div class="hd"><img src="../icon-192.png" alt=""><div><h1>MupGlobal ERP</h1><p>Installation de l'application et manuel et vidéos de formation</p></div></div></header>
 <main>
 <video controls preload="metadata" playsinline poster="poster.jpg" src="installation.mp4"></video>
 <p class="small">Vidéo de 4 minutes : Android, iPhone, ordinateur, puis rejoindre l'entreprise avec votre invitation.</p>
@@ -83,6 +87,45 @@ button.bt{font:700 16px inherit;font-family:inherit;border:0;cursor:pointer;disp
 <div class="btns"><a class="bt" href="Manuel_MupGlobal_ERP.pdf" target="_blank" rel="noopener">Lire le manuel</a><a class="bt y" href="Manuel_MupGlobal_ERP.pdf" download>Télécharger le PDF</a></div>
 <p class="small">Dans l'application, le manuel et cette vidéo se retrouvent à tout moment dans <b>Plus › Aide</b>.</p>
 </div>
+<div class="card" id="formation">
+<h2>4. Les vidéos de formation</h2>
+<p>28 vidéos courtes, une par rubrique. Touchez un titre pour la regarder. Les données montrées sont fictives.</p>
+<video id="vfp" controls playsinline preload="none" hidden></video><p class="small" id="vft" hidden></p>
+<h3 class="vg">Pour tous</h3>
+<button class="vf" type="button" data-f="01_Accueil.mp4"><i>1</i><span><b>Connexion et accueil</b><small>Se repérer dans l&#x27;application<br>59&nbsp;s · 1,6&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="02_Saisir.mp4"><i>2</i><span><b>Saisir une opération</b><small>Enregistrer une recette ou une dépense<br>1&nbsp;min&nbsp;08 · 1,7&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="07_Suivi_terrain.mp4"><i>7</i><span><b>Suivi terrain</b><small>Le rapport du jour de chaque chantier<br>1&nbsp;min&nbsp;36 · 2,7&nbsp;Mo</small></span></button>
+<h3 class="vg">Au quotidien</h3>
+<button class="vf" type="button" data-f="03_Factures.mp4"><i>3</i><span><b>Factures et encaissements</b><small>De la facture au paiement du client<br>1&nbsp;min&nbsp;12 · 1,6&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="04_Stocks.mp4"><i>4</i><span><b>Stocks et magasins</b><small>Entrées, sorties et inventaire<br>56&nbsp;s · 2,7&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="05_Maraichage.mp4"><i>5</i><span><b>Maraîchage</b><small>De la parcelle à la récolte<br>55&nbsp;s · 1,9&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="06_Projets.mp4"><i>6</i><span><b>Projets et tâches</b><small>Planifier et suivre un chantier<br>53&nbsp;s · 1,5&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="14_Activites.mp4"><i>14</i><span><b>Activités</b><small>Tous les métiers de MupGlobal<br>38&nbsp;s · 2,8&nbsp;Mo</small></span></button>
+<h3 class="vg">Responsables</h3>
+<button class="vf" type="button" data-f="08_Achats.mp4"><i>8</i><span><b>Achats</b><small>De la demande à la réception<br>58&nbsp;s · 1,8&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="09_Materiel.mp4"><i>9</i><span><b>Matériel</b><small>Entretien, réparations et carburant<br>50&nbsp;s · 1,8&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="10_Avicole.mp4"><i>10</i><span><b>Poulets et filière avicole</b><small>Suivre une bande, jour après jour<br>52&nbsp;s · 3,6&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="11_Securite.mp4"><i>11</i><span><b>Sécurité (HSE)</b><small>Incidents, permis, inspections et EPI<br>50&nbsp;s · 1,8&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="12_Service_client.mp4"><i>12</i><span><b>Service client</b><small>Traiter une réclamation ou une panne<br>43&nbsp;s · 1,2&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="13_Appels_offres.mp4"><i>13</i><span><b>Appels d&#x27;offres</b><small>Préparer un dossier complet, à temps<br>44&nbsp;s · 1,5&nbsp;Mo</small></span></button>
+<h3 class="vg">RH et finances</h3>
+<button class="vf" type="button" data-f="15_Paie.mp4"><i>15</i><span><b>Paie et employés</b><small>Dossiers, présences et bulletins<br>56&nbsp;s · 2,2&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="16_Organisation.mp4"><i>16</i><span><b>Organisation</b><small>Organigramme, départements et postes<br>36&nbsp;s · 2,1&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="17_Evaluations_formations.mp4"><i>17</i><span><b>Évaluations et formations</b><small>Faire progresser chaque collaborateur<br>46&nbsp;s · 1,4&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="18_Etats_financiers.mp4"><i>18</i><span><b>États financiers</b><small>Lire les comptes de la société<br>48&nbsp;s · 1,8&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="19_Business_plans.mp4"><i>19</i><span><b>Business plans</b><small>Chiffrer un projet avant de se lancer<br>51&nbsp;s · 2,1&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="20_Assurances.mp4"><i>20</i><span><b>Assurances</b><small>Polices, échéances et sinistres<br>39&nbsp;s · 1,0&nbsp;Mo</small></span></button>
+<h3 class="vg">Direction</h3>
+<button class="vf" type="button" data-f="21_Direction.mp4"><i>21</i><span><b>Direction</b><small>Piloter la société avec les chiffres<br>43&nbsp;s · 2,6&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="22_Communication.mp4"><i>22</i><span><b>Communication interne</b><small>Informer toute l&#x27;équipe<br>36&nbsp;s · 0,8&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="23_Risques.mp4"><i>23</i><span><b>Risques et audit</b><small>Prévenir plutôt que subir<br>43&nbsp;s · 1,1&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="24_Archives.mp4"><i>24</i><span><b>Archives</b><small>Classer et retrouver chaque document<br>40&nbsp;s · 1,2&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="25_Reglages.mp4"><i>25</i><span><b>Réglages</b><small>Utilisateurs, sécurité et sauvegardes<br>44&nbsp;s · 1,6&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="26_Contrats.mp4"><i>26</i><span><b>Contrats</b><small>Créer et imprimer un contrat<br>44&nbsp;s · 1,3&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="27_Gouvernance.mp4"><i>27</i><span><b>Gouvernance</b><small>Associés, réunions et décisions<br>37&nbsp;s · 1,0&nbsp;Mo</small></span></button>
+<button class="vf" type="button" data-f="28_Juridique.mp4"><i>28</i><span><b>Juridique</b><small>Avocat conseil, dossiers et obligations<br>40&nbsp;s · 1,3&nbsp;Mo</small></span></button>
+<p class="small">Les vidéos se lisent par internet et ne prennent pas de place dans l'application. Selon votre rôle, certaines rubriques ne s'affichent pas chez vous.</p>
+</div>
 <p class="small">MupGlobal SARL · Lubumbashi, République démocratique du Congo</p>
 </main>
 <script>
@@ -107,6 +150,9 @@ ib.addEventListener('click',async()=>{const x=document.getElementById('instx');x
    :and?`Chrome ne propose pas l'installation directe. Touchez les <b>trois points</b> › <b>Installer l'application</b> (ou <b>Ajouter à l'écran d'accueil</b> › <b>Installer</b>, jamais « Créer un raccourci »). Si un ancien raccourci MG ERP existe, supprimez-le d'abord de l'écran d'accueil, puis rechargez cette page.`
    :`<b>Un ancien raccourci bloque l'installation.</b> Tapez <b>${edge?'edge://apps':'chrome://apps'}</b> dans la barre d'adresse, faites un clic droit sur <b>MG ERP</b> (ou MG Compta) › <b>${edge?'Désinstaller':'Supprimer de Chrome'}</b>. Revenez ensuite sur cette page, rechargez-la (touche <b>F5</b>) et cliquez de nouveau sur <b>Installer l'application</b> : la fenêtre « Installer l'application ? » s'affiche. Vos données ne sont pas effacées.`;
   x.hidden=false;x.scrollIntoView({behavior:'smooth',block:'center'})});
+document.getElementById('formation').addEventListener('click',e=>{const b=e.target.closest('.vf');if(!b)return;const v=document.getElementById('vfp'),t=document.getElementById('vft');for(const x of document.querySelectorAll('.vf'))x.classList.toggle('on',x===b);
+  v.hidden=t.hidden=false;v.src='formation/'+b.dataset.f;t.textContent=b.querySelector('b').textContent;v.scrollIntoView({behavior:'smooth',block:'start'});v.play().catch(()=>{})});
+document.getElementById('vfp').addEventListener('error',()=>{const t=document.getElementById('vft');t.hidden=false;t.textContent='La vidéo ne se charge pas : vérifiez votre connexion internet, puis touchez de nouveau son titre.'});
 if(standalone())done();
 else if(ios)it.innerHTML+=" Sur iPhone : suivez les étapes ci-dessous dans <b>Safari</b>.";
 </script>
