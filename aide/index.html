@@ -39,7 +39,7 @@ button.bt{font:700 16px inherit;font-family:inherit;border:0;cursor:pointer;disp
 .vg{font-size:15px;margin:18px 0 6px;color:var(--mut)}
 .vf{display:flex;gap:12px;align-items:center;width:100%;min-height:56px;text-align:left;font:inherit;background:#fff;color:inherit;border:1px solid var(--bd);border-radius:12px;padding:9px 12px;margin:0 0 8px;cursor:pointer}
 .vf i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--n);color:#fff;font:700 14px/34px inherit;font-style:normal;text-align:center;line-height:34px}.vf b{display:block}.vf small{color:var(--mut);font-size:13px}.vf.on{border-color:var(--n);background:#eef4ff}.vf.on i{background:var(--y);color:var(--n)}
-video[hidden]{display:none}#vfp{max-height:78vh;margin-top:10px;scroll-margin-top:10px}
+video[hidden]{display:none}.vf[hidden],.vg[hidden]{display:none!important}#vfp{max-height:78vh;margin-top:10px;scroll-margin-top:10px}
 </style>
 </head>
 <body>
@@ -166,8 +166,8 @@ video[hidden]{display:none}#vfp{max-height:78vh;margin-top:10px;scroll-margin-to
 <button class="vf" type="button" data-f="pc/27_Gouvernance.mp4"><i>27</i><span><b>Gouvernance</b><small>Associés, réunions et décisions<br>1&nbsp;min&nbsp;01 · 1,3&nbsp;Mo</small></span></button>
 <button class="vf" type="button" data-f="pc/28_Juridique.mp4"><i>28</i><span><b>Juridique</b><small>Avocat conseil, dossiers et obligations<br>1&nbsp;min&nbsp;00 · 1,2&nbsp;Mo</small></span></button>
 <button class="vf" type="button" data-f="pc/29_Rejoindre_entreprise.mp4"><i>29</i><span><b>Rejoindre l&#x27;entreprise</b><small>Sur un ordinateur, avec le fichier d&#x27;invitation<br>1&nbsp;min&nbsp;35 · 2,3&nbsp;Mo</small></span></button>
-<h3 class="vg">Guides pratiques</h3>
-<button class="vf" type="button" data-f="pc/30_Depenses_creation.mp4"><i>+</i><span><b>Dépenses de création de la société</b><small>RCCM, notaire, Journal officiel : où et comment les enregistrer<br>2&nbsp;min&nbsp;21 · 3,2&nbsp;Mo</small></span></button>
+<h3 class="vg" data-assoc hidden>Guides pratiques · réservé aux associés</h3>
+<button class="vf" type="button" data-assoc hidden data-f="pc/30_Depenses_creation.mp4"><i>+</i><span><b>Dépenses de création de la société</b><small>RCCM, notaire, Journal officiel : où et comment les enregistrer<br>2&nbsp;min&nbsp;21 · 3,2&nbsp;Mo</small></span></button>
 <p class="vnote">Les 29 rubriques sont maintenant filmées sur ordinateur. Les vidéos de l'onglet <b>Sur téléphone</b> restent disponibles.</p>
 </div>
 <p class="small">Les vidéos se lisent par internet et ne prennent pas de place dans l'application. Selon votre rôle, certaines rubriques ne s'affichent pas chez vous.</p>
@@ -175,6 +175,8 @@ video[hidden]{display:none}#vfp{max-height:78vh;margin-top:10px;scroll-margin-to
 <p class="small">MupGlobal SARL · Lubumbashi, République démocratique du Congo</p>
 </main>
 <script>
+(function(){try{if(new URLSearchParams(location.search).get('a')==='1')sessionStorage.setItem('mgAssoc','1');if(sessionStorage.getItem('mgAssoc')==='1'){const f=()=>document.querySelectorAll('[data-assoc]').forEach(e=>e.hidden=false);document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}}catch(e){}})();
+
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
 function show(p){for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.p===p);for(const x of document.querySelectorAll('.pane'))x.classList.toggle('on',x.id===p)}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.p)});
